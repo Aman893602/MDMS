@@ -1,25 +1,1799 @@
 {
+  "zones": [
+    {
+      "id": "zone-1",
+      "name": "Mangalore",
+      "code": "MNG-01",
+      "location": "Mangalore, Karnataka",
+      "pincode": "575001",
+      "description": "Mangalore urban electricity zone",
+      "adminId": "admin-zone-1",
+      "status": "Active",
+      "totalMeters": 6,
+      "totalCustomers": 5
+    }
+  ],
   "users": [
     {
-      "id": "1",
-      "name": "Sowrabh",
-      "email": "sowrabh@gmail.com",
-      "role": "Admin"
+      "id": "admin-zone-1",
+      "name": "Alex Morgan",
+      "email": "alex.morgan@gridline.in",
+      "phone": "+91 98450 11001",
+      "role": "ZoneAdmin",
+      "zoneId": "zone-1",
+      "meterIds": [],
+      "status": "Active"
     },
-    { "id": "2", "name": "Rahul", "email": "rahul@gmail.com", "role": "User" },
-    { "id": "3", "name": "Kiran", "email": "kiran@gmail.com", "role": "User" }
+    {
+      "id": "customer-001",
+      "name": "Ananya Rao",
+      "email": "ananya.rao@example.in",
+      "phone": "+91 98450 11021",
+      "role": "Customer",
+      "zoneId": "zone-1",
+      "meterIds": [
+        "meter-001"
+      ],
+      "status": "Active",
+      "address": "14, Kadri Road, Mangalore"
+    },
+    {
+      "id": "customer-002",
+      "name": "Rohan Shetty",
+      "email": "rohan.shetty@example.in",
+      "phone": "+91 98450 11022",
+      "role": "Customer",
+      "zoneId": "zone-1",
+      "meterIds": [
+        "meter-002",
+        "meter-006"
+      ],
+      "status": "Active",
+      "address": "8, Bejai Main Road, Mangalore"
+    },
+    {
+      "id": "customer-003",
+      "name": "Meera Bhat",
+      "email": "meera.bhat@example.in",
+      "phone": "+91 98450 11023",
+      "role": "Customer",
+      "zoneId": "zone-1",
+      "meterIds": [
+        "meter-003"
+      ],
+      "status": "Active",
+      "address": "22, Kankanady, Mangalore"
+    },
+    {
+      "id": "customer-004",
+      "name": "Vikram Pai",
+      "email": "vikram.pai@example.in",
+      "phone": "+91 98450 11024",
+      "role": "Customer",
+      "zoneId": "zone-1",
+      "meterIds": [
+        "meter-004"
+      ],
+      "status": "Inactive",
+      "address": "3, Falnir, Mangalore"
+    },
+    {
+      "id": "customer-005",
+      "name": "Diya Fernandes",
+      "email": "diya.fernandes@example.in",
+      "phone": "+91 98450 11025",
+      "role": "Customer",
+      "zoneId": "zone-1",
+      "meterIds": [
+        "meter-005"
+      ],
+      "status": "Active",
+      "address": "17, Valencia, Mangalore"
+    }
+  ],
+  "meters": [
+    {
+      "id": "meter-001",
+      "meterNumber": "MNG-240108",
+      "customerId": "customer-001",
+      "zoneId": "zone-1",
+      "address": "14, Kadri Road, Mangalore",
+      "status": "Active",
+      "lastReading": 1284.6,
+      "installedDate": "2024-03-12",
+      "tariffCategory": "Residential"
+    },
+    {
+      "id": "meter-002",
+      "meterNumber": "MNG-240221",
+      "customerId": "customer-002",
+      "zoneId": "zone-1",
+      "address": "8, Bejai Main Road, Mangalore",
+      "status": "Active",
+      "lastReading": 963.2,
+      "installedDate": "2024-05-08",
+      "tariffCategory": "Residential"
+    },
+    {
+      "id": "meter-003",
+      "meterNumber": "MNG-240317",
+      "customerId": "customer-003",
+      "zoneId": "zone-1",
+      "address": "22, Kankanady, Mangalore",
+      "status": "Maintenance",
+      "lastReading": 1772.9,
+      "installedDate": "2023-11-19",
+      "tariffCategory": "Commercial"
+    },
+    {
+      "id": "meter-004",
+      "meterNumber": "MNG-240405",
+      "customerId": "customer-004",
+      "zoneId": "zone-1",
+      "address": "3, Falnir, Mangalore",
+      "status": "Inactive",
+      "lastReading": 742.1,
+      "installedDate": "2024-01-25",
+      "tariffCategory": "Residential"
+    },
+    {
+      "id": "meter-005",
+      "meterNumber": "MNG-240512",
+      "customerId": "customer-005",
+      "zoneId": "zone-1",
+      "address": "17, Valencia, Mangalore",
+      "status": "Active",
+      "lastReading": 2106.4,
+      "installedDate": "2023-08-03",
+      "tariffCategory": "Small business"
+    },
+    {
+      "id": "meter-006",
+      "meterNumber": "MNG-240618",
+      "customerId": "customer-002",
+      "zoneId": "zone-1",
+      "address": "8, Bejai Main Road, Mangalore ? Shop unit",
+      "status": "Active",
+      "lastReading": 456.8,
+      "installedDate": "2025-02-14",
+      "tariffCategory": "Commercial"
+    }
+  ],
+  "meterReadings": [
+    {
+      "id": "reading-meter-001-2026-10-26",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-10-26",
+      "reading": 550.0,
+      "unitsConsumed": 12.4
+    },
+    {
+      "id": "reading-meter-001-2026-10-27",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-10-27",
+      "reading": 566.8,
+      "unitsConsumed": 16.8
+    },
+    {
+      "id": "reading-meter-001-2026-10-28",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-10-28",
+      "reading": 573.4,
+      "unitsConsumed": 11.7
+    },
+    {
+      "id": "reading-meter-001-2026-10-29",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-10-29",
+      "reading": 598.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-001-2026-10-30",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-10-30",
+      "reading": 594.0,
+      "unitsConsumed": 11.0
+    },
+    {
+      "id": "reading-meter-001-2026-10-31",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-10-31",
+      "reading": 626.5,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-001-2026-11-01",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-01",
+      "reading": 667.6,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-001-2026-11-02",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-02",
+      "reading": 652.2,
+      "unitsConsumed": 14.6
+    },
+    {
+      "id": "reading-meter-001-2026-11-03",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-03",
+      "reading": 701.2,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-001-2026-11-04",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-04",
+      "reading": 675.1,
+      "unitsConsumed": 13.9
+    },
+    {
+      "id": "reading-meter-001-2026-11-05",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-05",
+      "reading": 732.0,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-001-2026-11-06",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-06",
+      "reading": 695.2,
+      "unitsConsumed": 13.2
+    },
+    {
+      "id": "reading-meter-001-2026-11-07",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-07",
+      "reading": 760.0,
+      "unitsConsumed": 17.5
+    },
+    {
+      "id": "reading-meter-001-2026-11-08",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-08",
+      "reading": 711.2,
+      "unitsConsumed": 12.4
+    },
+    {
+      "id": "reading-meter-001-2026-11-09",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-09",
+      "reading": 785.2,
+      "unitsConsumed": 16.8
+    },
+    {
+      "id": "reading-meter-001-2026-11-10",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-10",
+      "reading": 725.5,
+      "unitsConsumed": 11.7
+    },
+    {
+      "id": "reading-meter-001-2026-11-11",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-11",
+      "reading": 806.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-001-2026-11-12",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-12",
+      "reading": 737.0,
+      "unitsConsumed": 11.0
+    },
+    {
+      "id": "reading-meter-001-2026-11-13",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-13",
+      "reading": 825.4,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-001-2026-11-14",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-14",
+      "reading": 922.4,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-001-2026-11-15",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-15",
+      "reading": 842.0,
+      "unitsConsumed": 14.6
+    },
+    {
+      "id": "reading-meter-001-2026-11-16",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-16",
+      "reading": 946.9,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-001-2026-11-17",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-17",
+      "reading": 855.8,
+      "unitsConsumed": 13.9
+    },
+    {
+      "id": "reading-meter-001-2026-11-18",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-18",
+      "reading": 968.6,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-001-2026-11-19",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-19",
+      "reading": 866.8,
+      "unitsConsumed": 13.2
+    },
+    {
+      "id": "reading-meter-001-2026-11-20",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-20",
+      "reading": 987.5,
+      "unitsConsumed": 17.5
+    },
+    {
+      "id": "reading-meter-001-2026-11-21",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-21",
+      "reading": 872.4,
+      "unitsConsumed": 12.4
+    },
+    {
+      "id": "reading-meter-001-2026-11-22",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-22",
+      "reading": 1003.6,
+      "unitsConsumed": 16.8
+    },
+    {
+      "id": "reading-meter-001-2026-11-23",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-23",
+      "reading": 877.6,
+      "unitsConsumed": 11.7
+    },
+    {
+      "id": "reading-meter-001-2026-11-24",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-24",
+      "reading": 1014.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-001-2026-11-25",
+      "meterId": "meter-001",
+      "zoneId": "zone-1",
+      "date": "2026-11-25",
+      "reading": 880.0,
+      "unitsConsumed": 11.0
+    },
+    {
+      "id": "reading-meter-002-2026-10-26",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-10-26",
+      "reading": 720.0,
+      "unitsConsumed": 16.8
+    },
+    {
+      "id": "reading-meter-002-2026-10-27",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-10-27",
+      "reading": 741.1,
+      "unitsConsumed": 21.1
+    },
+    {
+      "id": "reading-meter-002-2026-10-28",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-10-28",
+      "reading": 752.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-002-2026-10-29",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-10-29",
+      "reading": 781.2,
+      "unitsConsumed": 20.4
+    },
+    {
+      "id": "reading-meter-002-2026-10-30",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-10-30",
+      "reading": 781.2,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-002-2026-10-31",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-10-31",
+      "reading": 818.0,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-002-2026-11-01",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-01",
+      "reading": 807.6,
+      "unitsConsumed": 14.6
+    },
+    {
+      "id": "reading-meter-002-2026-11-02",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-02",
+      "reading": 852.3,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-002-2026-11-03",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-03",
+      "reading": 831.2,
+      "unitsConsumed": 13.9
+    },
+    {
+      "id": "reading-meter-002-2026-11-04",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-04",
+      "reading": 883.8,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-002-2026-11-05",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-05",
+      "reading": 852.0,
+      "unitsConsumed": 13.2
+    },
+    {
+      "id": "reading-meter-002-2026-11-06",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-06",
+      "reading": 912.5,
+      "unitsConsumed": 17.5
+    },
+    {
+      "id": "reading-meter-002-2026-11-07",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-07",
+      "reading": 981.6,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-002-2026-11-08",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-08",
+      "reading": 938.4,
+      "unitsConsumed": 16.8
+    },
+    {
+      "id": "reading-meter-002-2026-11-09",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-09",
+      "reading": 1015.4,
+      "unitsConsumed": 21.1
+    },
+    {
+      "id": "reading-meter-002-2026-11-10",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-10",
+      "reading": 960.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-002-2026-11-11",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-11",
+      "reading": 1046.4,
+      "unitsConsumed": 20.4
+    },
+    {
+      "id": "reading-meter-002-2026-11-12",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-12",
+      "reading": 980.1,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-002-2026-11-13",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-13",
+      "reading": 1072.8,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-002-2026-11-14",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-14",
+      "reading": 997.4,
+      "unitsConsumed": 14.6
+    },
+    {
+      "id": "reading-meter-002-2026-11-15",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-15",
+      "reading": 1098.0,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-002-2026-11-16",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-16",
+      "reading": 1011.9,
+      "unitsConsumed": 13.9
+    },
+    {
+      "id": "reading-meter-002-2026-11-17",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-17",
+      "reading": 1120.4,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-002-2026-11-18",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-18",
+      "reading": 1023.6,
+      "unitsConsumed": 13.2
+    },
+    {
+      "id": "reading-meter-002-2026-11-19",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-19",
+      "reading": 1140.0,
+      "unitsConsumed": 17.5
+    },
+    {
+      "id": "reading-meter-002-2026-11-20",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-20",
+      "reading": 1265.0,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-002-2026-11-21",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-21",
+      "reading": 1156.8,
+      "unitsConsumed": 16.8
+    },
+    {
+      "id": "reading-meter-002-2026-11-22",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-22",
+      "reading": 1289.7,
+      "unitsConsumed": 21.1
+    },
+    {
+      "id": "reading-meter-002-2026-11-23",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-23",
+      "reading": 1168.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-002-2026-11-24",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-24",
+      "reading": 1311.6,
+      "unitsConsumed": 20.4
+    },
+    {
+      "id": "reading-meter-002-2026-11-25",
+      "meterId": "meter-002",
+      "zoneId": "zone-1",
+      "date": "2026-11-25",
+      "reading": 1179.0,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-003-2026-10-26",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-10-26",
+      "reading": 890.0,
+      "unitsConsumed": 21.1
+    },
+    {
+      "id": "reading-meter-003-2026-10-27",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-10-27",
+      "reading": 906.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-003-2026-10-28",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-10-28",
+      "reading": 930.6,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-003-2026-10-29",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-10-29",
+      "reading": 935.9,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-003-2026-10-30",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-10-30",
+      "reading": 968.4,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-003-2026-10-31",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-10-31",
+      "reading": 1009.5,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-003-2026-11-01",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-01",
+      "reading": 1003.4,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-003-2026-11-02",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-02",
+      "reading": 1052.4,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-003-2026-11-03",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-03",
+      "reading": 1035.6,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-003-2026-11-04",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-04",
+      "reading": 1092.5,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-003-2026-11-05",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-05",
+      "reading": 1065.0,
+      "unitsConsumed": 17.5
+    },
+    {
+      "id": "reading-meter-003-2026-11-06",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-06",
+      "reading": 1129.8,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-003-2026-11-07",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-07",
+      "reading": 1090.4,
+      "unitsConsumed": 16.7
+    },
+    {
+      "id": "reading-meter-003-2026-11-08",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-08",
+      "reading": 1164.3,
+      "unitsConsumed": 21.1
+    },
+    {
+      "id": "reading-meter-003-2026-11-09",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-09",
+      "reading": 1114.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-003-2026-11-10",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-10",
+      "reading": 1194.5,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-003-2026-11-11",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-11",
+      "reading": 1134.8,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-003-2026-11-12",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-12",
+      "reading": 1223.2,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-003-2026-11-13",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-13",
+      "reading": 1320.2,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-003-2026-11-14",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-14",
+      "reading": 1249.1,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-003-2026-11-15",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-15",
+      "reading": 1354.0,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-003-2026-11-16",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-16",
+      "reading": 1272.2,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-003-2026-11-17",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-17",
+      "reading": 1385.0,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-003-2026-11-18",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-18",
+      "reading": 1292.5,
+      "unitsConsumed": 17.5
+    },
+    {
+      "id": "reading-meter-003-2026-11-19",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-19",
+      "reading": 1413.2,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-003-2026-11-20",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-20",
+      "reading": 1307.5,
+      "unitsConsumed": 16.7
+    },
+    {
+      "id": "reading-meter-003-2026-11-21",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-21",
+      "reading": 1438.6,
+      "unitsConsumed": 21.1
+    },
+    {
+      "id": "reading-meter-003-2026-11-22",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-22",
+      "reading": 1322.0,
+      "unitsConsumed": 16.0
+    },
+    {
+      "id": "reading-meter-003-2026-11-23",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-23",
+      "reading": 1458.4,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-003-2026-11-24",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-24",
+      "reading": 1333.7,
+      "unitsConsumed": 15.3
+    },
+    {
+      "id": "reading-meter-003-2026-11-25",
+      "meterId": "meter-003",
+      "zoneId": "zone-1",
+      "date": "2026-11-25",
+      "reading": 1478.0,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-004-2026-10-26",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-10-26",
+      "reading": 1060.0,
+      "unitsConsumed": 25.4
+    },
+    {
+      "id": "reading-meter-004-2026-10-27",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-10-27",
+      "reading": 1080.3,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-004-2026-10-28",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-10-28",
+      "reading": 1109.2,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-004-2026-10-29",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-10-29",
+      "reading": 1118.8,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-004-2026-10-30",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-10-30",
+      "reading": 1155.6,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-004-2026-10-31",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-10-31",
+      "reading": 1154.5,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-004-2026-11-01",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-01",
+      "reading": 1199.2,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-004-2026-11-02",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-02",
+      "reading": 1187.4,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-004-2026-11-03",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-03",
+      "reading": 1240.0,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-004-2026-11-04",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-04",
+      "reading": 1216.6,
+      "unitsConsumed": 17.4
+    },
+    {
+      "id": "reading-meter-004-2026-11-05",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-05",
+      "reading": 1278.0,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-004-2026-11-06",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-06",
+      "reading": 1347.1,
+      "unitsConsumed": 26.1
+    },
+    {
+      "id": "reading-meter-004-2026-11-07",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-07",
+      "reading": 1312.0,
+      "unitsConsumed": 21.0
+    },
+    {
+      "id": "reading-meter-004-2026-11-08",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-08",
+      "reading": 1390.2,
+      "unitsConsumed": 25.4
+    },
+    {
+      "id": "reading-meter-004-2026-11-09",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-09",
+      "reading": 1344.2,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-004-2026-11-10",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-10",
+      "reading": 1429.0,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-004-2026-11-11",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-11",
+      "reading": 1373.6,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-004-2026-11-12",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-12",
+      "reading": 1466.3,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-004-2026-11-13",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-13",
+      "reading": 1400.2,
+      "unitsConsumed": 18.9
+    },
+    {
+      "id": "reading-meter-004-2026-11-14",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-14",
+      "reading": 1500.8,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-004-2026-11-15",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-15",
+      "reading": 1424.0,
+      "unitsConsumed": 18.2
+    },
+    {
+      "id": "reading-meter-004-2026-11-16",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-16",
+      "reading": 1532.5,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-004-2026-11-17",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-17",
+      "reading": 1442.8,
+      "unitsConsumed": 17.4
+    },
+    {
+      "id": "reading-meter-004-2026-11-18",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-18",
+      "reading": 1561.4,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-004-2026-11-19",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-19",
+      "reading": 1686.4,
+      "unitsConsumed": 26.1
+    },
+    {
+      "id": "reading-meter-004-2026-11-20",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-20",
+      "reading": 1585.0,
+      "unitsConsumed": 21.0
+    },
+    {
+      "id": "reading-meter-004-2026-11-21",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-21",
+      "reading": 1720.4,
+      "unitsConsumed": 25.4
+    },
+    {
+      "id": "reading-meter-004-2026-11-22",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-22",
+      "reading": 1608.1,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-004-2026-11-23",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-23",
+      "reading": 1748.8,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-004-2026-11-24",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-24",
+      "reading": 1628.4,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-004-2026-11-25",
+      "meterId": "meter-004",
+      "zoneId": "zone-1",
+      "date": "2026-11-25",
+      "reading": 1777.0,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-005-2026-10-26",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-10-26",
+      "reading": 1230.0,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-005-2026-10-27",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-10-27",
+      "reading": 1254.6,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-005-2026-10-28",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-10-28",
+      "reading": 1269.2,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-005-2026-10-29",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-10-29",
+      "reading": 1301.7,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-005-2026-10-30",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-10-30",
+      "reading": 1342.8,
+      "unitsConsumed": 28.2
+    },
+    {
+      "id": "reading-meter-005-2026-10-31",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-10-31",
+      "reading": 1346.0,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-005-2026-11-01",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-01",
+      "reading": 1395.0,
+      "unitsConsumed": 27.5
+    },
+    {
+      "id": "reading-meter-005-2026-11-02",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-02",
+      "reading": 1387.5,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-005-2026-11-03",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-03",
+      "reading": 1444.4,
+      "unitsConsumed": 26.8
+    },
+    {
+      "id": "reading-meter-005-2026-11-04",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-04",
+      "reading": 1426.2,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-005-2026-11-05",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-05",
+      "reading": 1491.0,
+      "unitsConsumed": 26.1
+    },
+    {
+      "id": "reading-meter-005-2026-11-06",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-06",
+      "reading": 1461.0,
+      "unitsConsumed": 21.0
+    },
+    {
+      "id": "reading-meter-005-2026-11-07",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-07",
+      "reading": 1534.8,
+      "unitsConsumed": 25.4
+    },
+    {
+      "id": "reading-meter-005-2026-11-08",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-08",
+      "reading": 1493.9,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-005-2026-11-09",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-09",
+      "reading": 1574.4,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-005-2026-11-10",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-10",
+      "reading": 1524.0,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-005-2026-11-11",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-11",
+      "reading": 1612.4,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-005-2026-11-12",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-12",
+      "reading": 1709.4,
+      "unitsConsumed": 28.2
+    },
+    {
+      "id": "reading-meter-005-2026-11-13",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-13",
+      "reading": 1647.6,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-005-2026-11-14",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-14",
+      "reading": 1752.5,
+      "unitsConsumed": 27.5
+    },
+    {
+      "id": "reading-meter-005-2026-11-15",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-15",
+      "reading": 1680.0,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-005-2026-11-16",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-16",
+      "reading": 1792.8,
+      "unitsConsumed": 26.8
+    },
+    {
+      "id": "reading-meter-005-2026-11-17",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-17",
+      "reading": 1709.6,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-005-2026-11-18",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-18",
+      "reading": 1830.3,
+      "unitsConsumed": 26.1
+    },
+    {
+      "id": "reading-meter-005-2026-11-19",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-19",
+      "reading": 1734.0,
+      "unitsConsumed": 21.0
+    },
+    {
+      "id": "reading-meter-005-2026-11-20",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-20",
+      "reading": 1865.0,
+      "unitsConsumed": 25.4
+    },
+    {
+      "id": "reading-meter-005-2026-11-21",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-21",
+      "reading": 1757.8,
+      "unitsConsumed": 20.3
+    },
+    {
+      "id": "reading-meter-005-2026-11-22",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-22",
+      "reading": 1894.2,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-005-2026-11-23",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-23",
+      "reading": 1778.8,
+      "unitsConsumed": 19.6
+    },
+    {
+      "id": "reading-meter-005-2026-11-24",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-24",
+      "reading": 1923.1,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-005-2026-11-25",
+      "meterId": "meter-005",
+      "zoneId": "zone-1",
+      "date": "2026-11-25",
+      "reading": 2076.0,
+      "unitsConsumed": 28.2
+    },
+    {
+      "id": "reading-meter-006-2026-10-26",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-10-26",
+      "reading": 1400.0,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-006-2026-10-27",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-10-27",
+      "reading": 1428.9,
+      "unitsConsumed": 28.9
+    },
+    {
+      "id": "reading-meter-006-2026-10-28",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-10-28",
+      "reading": 1447.8,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-006-2026-10-29",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-10-29",
+      "reading": 1484.6,
+      "unitsConsumed": 28.2
+    },
+    {
+      "id": "reading-meter-006-2026-10-30",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-10-30",
+      "reading": 1492.8,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-006-2026-10-31",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-10-31",
+      "reading": 1537.5,
+      "unitsConsumed": 27.5
+    },
+    {
+      "id": "reading-meter-006-2026-11-01",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-01",
+      "reading": 1535.0,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-006-2026-11-02",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-02",
+      "reading": 1587.6,
+      "unitsConsumed": 26.8
+    },
+    {
+      "id": "reading-meter-006-2026-11-03",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-03",
+      "reading": 1574.4,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-006-2026-11-04",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-04",
+      "reading": 1634.9,
+      "unitsConsumed": 26.1
+    },
+    {
+      "id": "reading-meter-006-2026-11-05",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-05",
+      "reading": 1704.0,
+      "unitsConsumed": 30.4
+    },
+    {
+      "id": "reading-meter-006-2026-11-06",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-06",
+      "reading": 1679.4,
+      "unitsConsumed": 25.4
+    },
+    {
+      "id": "reading-meter-006-2026-11-07",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-07",
+      "reading": 1756.4,
+      "unitsConsumed": 29.7
+    },
+    {
+      "id": "reading-meter-006-2026-11-08",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-08",
+      "reading": 1719.8,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-006-2026-11-09",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-09",
+      "reading": 1804.6,
+      "unitsConsumed": 28.9
+    },
+    {
+      "id": "reading-meter-006-2026-11-10",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-10",
+      "reading": 1758.5,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-006-2026-11-11",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-11",
+      "reading": 1851.2,
+      "unitsConsumed": 28.2
+    },
+    {
+      "id": "reading-meter-006-2026-11-12",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-12",
+      "reading": 1794.4,
+      "unitsConsumed": 23.2
+    },
+    {
+      "id": "reading-meter-006-2026-11-13",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-13",
+      "reading": 1895.0,
+      "unitsConsumed": 27.5
+    },
+    {
+      "id": "reading-meter-006-2026-11-14",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-14",
+      "reading": 1827.5,
+      "unitsConsumed": 22.5
+    },
+    {
+      "id": "reading-meter-006-2026-11-15",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-15",
+      "reading": 1936.0,
+      "unitsConsumed": 26.8
+    },
+    {
+      "id": "reading-meter-006-2026-11-16",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-16",
+      "reading": 1857.8,
+      "unitsConsumed": 21.8
+    },
+    {
+      "id": "reading-meter-006-2026-11-17",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-17",
+      "reading": 1974.2,
+      "unitsConsumed": 26.1
+    },
+    {
+      "id": "reading-meter-006-2026-11-18",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-18",
+      "reading": 2099.2,
+      "unitsConsumed": 30.4
+    },
+    {
+      "id": "reading-meter-006-2026-11-19",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-19",
+      "reading": 2009.6,
+      "unitsConsumed": 25.4
+    },
+    {
+      "id": "reading-meter-006-2026-11-20",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-20",
+      "reading": 2142.5,
+      "unitsConsumed": 29.7
+    },
+    {
+      "id": "reading-meter-006-2026-11-21",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-21",
+      "reading": 2039.6,
+      "unitsConsumed": 24.6
+    },
+    {
+      "id": "reading-meter-006-2026-11-22",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-22",
+      "reading": 2180.3,
+      "unitsConsumed": 28.9
+    },
+    {
+      "id": "reading-meter-006-2026-11-23",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-23",
+      "reading": 2069.2,
+      "unitsConsumed": 23.9
+    },
+    {
+      "id": "reading-meter-006-2026-11-24",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-24",
+      "reading": 2217.8,
+      "unitsConsumed": 28.2
+    },
+    {
+      "id": "reading-meter-006-2026-11-25",
+      "meterId": "meter-006",
+      "zoneId": "zone-1",
+      "date": "2026-11-25",
+      "reading": 2096.0,
+      "unitsConsumed": 23.2
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert-001",
+      "meterId": "meter-003",
+      "customerId": "customer-003",
+      "zoneId": "zone-1",
+      "title": "Meter communication interrupted",
+      "message": "No reading received from this meter in the last 24 hours.",
+      "severity": "High",
+      "status": "Open",
+      "createdAt": "2026-11-25T08:42:00+05:30"
+    },
+    {
+      "id": "alert-002",
+      "meterId": "meter-005",
+      "customerId": "customer-005",
+      "zoneId": "zone-1",
+      "title": "Unusually high consumption",
+      "message": "Daily use is 28% above the recent average.",
+      "severity": "Critical",
+      "status": "Open",
+      "createdAt": "2026-11-24T18:15:00+05:30"
+    },
+    {
+      "id": "alert-003",
+      "meterId": "meter-002",
+      "customerId": "customer-002",
+      "zoneId": "zone-1",
+      "title": "Reading variance detected",
+      "message": "The latest reading differs from the expected interval.",
+      "severity": "Medium",
+      "status": "Open",
+      "createdAt": "2026-11-24T10:04:00+05:30"
+    },
+    {
+      "id": "alert-004",
+      "meterId": "meter-001",
+      "customerId": "customer-001",
+      "zoneId": "zone-1",
+      "title": "Meter inspection completed",
+      "message": "Scheduled inspection has been completed.",
+      "severity": "Low",
+      "status": "Resolved",
+      "createdAt": "2026-11-22T12:30:00+05:30",
+      "resolvedAt": "2026-11-23T09:00:00+05:30"
+    },
+    {
+      "id": "alert-005",
+      "meterId": "meter-004",
+      "customerId": "customer-004",
+      "zoneId": "zone-1",
+      "title": "Meter offline",
+      "message": "Meter has not reported in for 30 days.",
+      "severity": "High",
+      "status": "Resolved",
+      "createdAt": "2026-11-20T07:20:00+05:30",
+      "resolvedAt": "2026-11-21T14:20:00+05:30"
+    },
+    {
+      "id": "alert-006",
+      "meterId": "meter-006",
+      "customerId": "customer-002",
+      "zoneId": "zone-1",
+      "title": "Consumption returned to normal",
+      "message": "Usage is now within the expected range.",
+      "severity": "Low",
+      "status": "Open",
+      "createdAt": "2026-11-19T16:40:00+05:30"
+    },
+    {
+      "id": "alert-007",
+      "meterId": "meter-003",
+      "customerId": "customer-003",
+      "zoneId": "zone-1",
+      "title": "Scheduled maintenance due",
+      "message": "A service visit is recommended for this meter.",
+      "severity": "Medium",
+      "status": "Open",
+      "createdAt": "2026-11-18T11:10:00+05:30"
+    },
+    {
+      "id": "alert-008",
+      "meterId": "meter-001",
+      "customerId": "customer-001",
+      "zoneId": "zone-1",
+      "title": "Voltage fluctuation recorded",
+      "message": "A short voltage fluctuation was recorded overnight.",
+      "severity": "Low",
+      "status": "Resolved",
+      "createdAt": "2026-11-16T02:40:00+05:30",
+      "resolvedAt": "2026-11-16T10:00:00+05:30"
+    }
+  ],
+  "zoneSettings": [
+    {
+      "id": "settings-zone-1",
+      "zoneId": "zone-1",
+      "highConsumption": 500,
+      "lowConsumption": 10,
+      "abnormalFrequency": 5,
+      "inactiveDuration": 30,
+      "emailNotifications": true,
+      "smsNotifications": false,
+      "dashboardNotifications": true
+    }
   ],
   "dailyData": [
-    { "id": "1", "date": "2026-11-01", "units": 12.5 },
-    { "id": "2", "date": "2026-11-02", "units": 14.2 },
-    { "id": "3", "date": "2026-11-03", "units": 11.8 }
+    {
+      "id": "1",
+      "date": "2026-11-01",
+      "units": 12.5
+    },
+    {
+      "id": "2",
+      "date": "2026-11-02",
+      "units": 14.2
+    },
+    {
+      "id": "3",
+      "date": "2026-11-03",
+      "units": 11.8
+    }
   ],
   "weeklyData": [
-    { "id": "1", "week": "Week 1", "units": 85.4 },
-    { "id": "2", "week": "Week 2", "units": 92.1 }
+    {
+      "id": "1",
+      "week": "Week 1",
+      "units": 85.4
+    },
+    {
+      "id": "2",
+      "week": "Week 2",
+      "units": 92.1
+    }
   ],
   "monthlyData": [
-    { "id": "1", "month": "October", "units": 370.6 },
-    { "id": "2", "month": "November", "units": 348.9 }
+    {
+      "id": "1",
+      "month": "October",
+      "units": 370.6
+    },
+    {
+      "id": "2",
+      "month": "November",
+      "units": 348.9
+    }
   ]
 }

@@ -1,0 +1,46 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { getZoneSettings } from "../services/reportService";
+import type { ZoneSettings } from "../types/settings";
+
+const defaults: ZoneSettings = { id: "settings-zone-1", zoneId: "zone-1", highConsumption: 500, lowConsumption: 10, abnormalFrequency: 5, inactiveDuration: 30, emailNotifications: true, smsNotifications: false, dashboardNotifications: true };
+
+function Settings() {
+  const [settings, setSettings] = useState<ZoneSettings>(defaults);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    getZoneSettings("zone-1").then(({ data }) => { if (data[0]) setSettings(data[0]); }).catch(() => setError("Could not load zone settings. Start JSON Server with npm run server.")).finally(() => setLoading(false));
+  }, []);
+
+  const update = <K extends keyof ZoneSettings>(key: K, value: ZoneSettings[K]) => setSettings((current) => ({ ...current, [key]: value }));
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (settings.lowConsumption >= settings.highConsumption) { setNotice("Low consumption must be less than the high consumption threshold."); return; }
+    setNotice("Settings are valid. Phase 1 is read-only, so these changes were not saved.");
+  };
+
+  return <div className="zone-page">
+    <div className="page-heading-row"><div><span className="eyebrow">PREFERENCES & RULES</span><h1>Zone settings</h1><p>Set the thresholds and notification channels used by your team.</p></div><span className="settings-lock">◉ Read-only</span></div>
+    {error && <div className="notice notice-error" role="alert">{error}</div>}
+    {notice && <div className={notice.startsWith("Settings are valid") ? "notice notice-success" : "notice notice-error"} role="status">{notice}<button aria-label="Dismiss message" onClick={() => setNotice("")}>×</button></div>}
+    {loading ? <div className="loading-card">Loading zone settings…</div> : <form className="settings-layout" onSubmit={submit}>
+      <section className="panel settings-panel"><div className="settings-section-heading"><span className="settings-section-icon blue">⌁</span><div><h2>Alert thresholds</h2><p>Define when a meter should be flagged for review.</p></div></div><div className="settings-fields">
+        <label>High consumption threshold <span className="field-unit">kWh</span><input type="number" min="1" value={settings.highConsumption} onChange={(event) => update("highConsumption", Number(event.target.value))} required /></label>
+        <label>Low consumption threshold <span className="field-unit">kWh</span><input type="number" min="0" value={settings.lowConsumption} onChange={(event) => update("lowConsumption", Number(event.target.value))} required /></label>
+        <label>Abnormal reading frequency <span className="field-unit">readings</span><input type="number" min="1" value={settings.abnormalFrequency} onChange={(event) => update("abnormalFrequency", Number(event.target.value))} required /></label>
+        <label>Inactive meter duration <span className="field-unit">days</span><input type="number" min="1" value={settings.inactiveDuration} onChange={(event) => update("inactiveDuration", Number(event.target.value))} required /></label>
+      </div></section>
+      <section className="panel settings-panel"><div className="settings-section-heading"><span className="settings-section-icon violet">♧</span><div><h2>Notification channels</h2><p>Choose where zone alerts should be delivered.</p></div></div><div className="notification-options">
+        <label className="toggle-row"><span><strong>Email notifications</strong><small>Send important updates to your inbox.</small></span><input type="checkbox" checked={settings.emailNotifications} onChange={(event) => update("emailNotifications", event.target.checked)} /><i /></label>
+        <label className="toggle-row"><span><strong>SMS notifications</strong><small>Receive urgent alerts by text message.</small></span><input type="checkbox" checked={settings.smsNotifications} onChange={(event) => update("smsNotifications", event.target.checked)} /><i /></label>
+        <label className="toggle-row"><span><strong>Dashboard notifications</strong><small>Show alerts in the zone workspace.</small></span><input type="checkbox" checked={settings.dashboardNotifications} onChange={(event) => update("dashboardNotifications", event.target.checked)} /><i /></label>
+      </div></section>
+      <div className="settings-save-row"><span>Settings load from this zone’s configuration.</span><button className="button-primary" type="submit">Validate settings</button></div>
+    </form>}
+    <p className="phase-note">You can review and validate settings in Phase 1. Saving configuration is reserved for a later phase.</p>
+  </div>;
+}
+
+export default Settings;
