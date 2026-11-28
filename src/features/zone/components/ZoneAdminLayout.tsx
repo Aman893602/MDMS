@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getOpenAlertsByZone } from "../services/alertService";
+import { ZoneAdminProvider, useZoneAdmin } from "../ZoneAdminContext";
+import "../zone-admin.css";
 
 const navigation = [
   { to: "/zone/dashboard", label: "Overview", icon: "⌂" },
@@ -12,18 +14,23 @@ const navigation = [
 ];
 
 function ZoneAdminLayout() {
+  return <ZoneAdminProvider><ZoneAdminContent /></ZoneAdminProvider>;
+}
+
+function ZoneAdminContent() {
+  const { zoneId, zoneName, zones, setZoneId } = useZoneAdmin();
   const [openAlerts, setOpenAlerts] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    getOpenAlertsByZone("zone-1").then(({ data }) => setOpenAlerts(data.length)).catch(() => undefined);
-  }, []);
+    getOpenAlertsByZone(zoneId).then(({ data }) => setOpenAlerts(data.length)).catch(() => undefined);
+  }, [zoneId]);
 
   return (
     <div className="zone-app-shell">
       <aside className={`zone-sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
         <a className="brand" href="/zone/dashboard" aria-label="Gridline zone dashboard"><span className="brand-mark">ϟ</span><span>gridline<small>ENERGY OPERATIONS</small></span></a>
-        <div className="zone-switcher"><span className="zone-switcher-icon">M</span><span><small>MANAGING ZONE</small><strong>Mangalore</strong></span><span className="chevron">⌄</span></div>
+        <label className="zone-switcher"><span className="zone-switcher-icon">{zoneName.slice(0, 1)}</span><span><small>MANAGING ZONE</small><select aria-label="Select zone" value={zoneId} onChange={(event) => setZoneId(event.target.value)}>{zones.map((zone) => <option value={zone.id} key={zone.id}>{zone.name}</option>)}</select></span><span className="chevron">⌄</span></label>
         <p className="nav-label">WORKSPACE</p>
         <nav className="zone-nav" aria-label="Zone administration">
           {navigation.map((item) => <NavLink key={item.to} to={item.to} onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => `zone-nav-link ${isActive ? "active" : ""}`}>

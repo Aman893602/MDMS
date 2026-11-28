@@ -6,10 +6,10 @@ import { getMetersByZone } from "../services/meterService";
 import { getCustomersByZone } from "../services/userService";
 import type { Meter } from "../types/meter";
 import type { User } from "../types/user";
-
-const ZONE_ID = "zone-1";
+import { useZoneAdmin } from "../ZoneAdminContext";
 
 function MeterManagement() {
+  const { zoneId } = useZoneAdmin();
   const navigate = useNavigate();
   const location = useLocation();
   const [meters, setMeters] = useState<Meter[]>([]);
@@ -21,11 +21,12 @@ function MeterManagement() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    Promise.all([getMetersByZone(ZONE_ID), getCustomersByZone(ZONE_ID)])
+    setLoading(true);
+    Promise.all([getMetersByZone(zoneId), getCustomersByZone(zoneId)])
       .then(([meterResult, userResult]) => { setMeters(meterResult.data); setUsers(userResult.data); })
       .catch(() => setError("Could not load meter records. Check that JSON Server is running."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [zoneId]);
 
   useEffect(() => {
     if (location.state?.openAdd) {

@@ -5,9 +5,11 @@ import { getMeterById, getMeterReadings } from "../services/meterService";
 import { getUserById } from "../services/userService";
 import type { Meter, MeterReading } from "../types/meter";
 import type { User } from "../types/user";
+import { useZoneAdmin } from "../ZoneAdminContext";
 
 function MeterDetails() {
   const { meterId = "" } = useParams();
+  const { zoneId } = useZoneAdmin();
   const navigate = useNavigate();
   const [meter, setMeter] = useState<Meter | null>(null);
   const [owner, setOwner] = useState<User | null>(null);
@@ -19,6 +21,7 @@ function MeterDetails() {
     if (!meterId) { setError("Meter ID is missing."); setLoading(false); return; }
     Promise.all([getMeterById(meterId), getMeterReadings(meterId)])
       .then(async ([meterResult, readingsResult]) => {
+        if (meterResult.data.zoneId !== zoneId) throw new Error("This meter belongs to a different zone.");
         setMeter(meterResult.data);
         const customerResult = await getUserById(meterResult.data.customerId).catch(() => null);
         setOwner(customerResult?.data ?? null);
@@ -26,7 +29,7 @@ function MeterDetails() {
       })
       .catch(() => setError("Unable to load this meter. It may not exist in the selected zone."))
       .finally(() => setLoading(false));
-  }, [meterId]);
+  }, [meterId, zoneId]);
 
   const chartData = useMemo(() => readings.slice(-14).map((item) => ({ ...item, label: new Date(`${item.date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) })), [readings]);
 

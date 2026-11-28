@@ -1,18 +1,22 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { getZoneSettings } from "../services/reportService";
 import type { ZoneSettings } from "../types/settings";
+import { useZoneAdmin } from "../ZoneAdminContext";
 
-const defaults: ZoneSettings = { id: "settings-zone-1", zoneId: "zone-1", highConsumption: 500, lowConsumption: 10, abnormalFrequency: 5, inactiveDuration: 30, emailNotifications: true, smsNotifications: false, dashboardNotifications: true };
+const defaults: ZoneSettings = { id: "", zoneId: "", highConsumption: 500, lowConsumption: 10, abnormalFrequency: 5, inactiveDuration: 30, emailNotifications: true, smsNotifications: false, dashboardNotifications: true };
 
 function Settings() {
+  const { zoneId } = useZoneAdmin();
   const [settings, setSettings] = useState<ZoneSettings>(defaults);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    getZoneSettings("zone-1").then(({ data }) => { if (data[0]) setSettings(data[0]); }).catch(() => setError("Could not load zone settings. Start JSON Server with npm run server.")).finally(() => setLoading(false));
-  }, []);
+    setLoading(true);
+    setSettings({ ...defaults, zoneId });
+    getZoneSettings(zoneId).then(({ data }) => { if (data[0]) setSettings(data[0]); }).catch(() => setError("Could not load zone settings. Start JSON Server with npm run server.")).finally(() => setLoading(false));
+  }, [zoneId]);
 
   const update = <K extends keyof ZoneSettings>(key: K, value: ZoneSettings[K]) => setSettings((current) => ({ ...current, [key]: value }));
   const submit = (event: FormEvent<HTMLFormElement>) => {

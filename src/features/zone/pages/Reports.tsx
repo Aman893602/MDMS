@@ -3,12 +3,13 @@ import { getMetersByZone } from "../services/meterService";
 import { getZoneConsumption } from "../services/reportService";
 import ZoneConsumptionChart from "../components/ZoneConsumptionChart";
 import type { Consumption, Meter, MeterReading } from "../types/meter";
+import { useZoneAdmin } from "../ZoneAdminContext";
 
-const ZONE_ID = "zone-1";
 const today = new Date().toISOString().slice(0, 10);
 const monthAgo = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 function Reports() {
+  const { zoneId } = useZoneAdmin();
   const [readings, setReadings] = useState<MeterReading[]>([]);
   const [meters, setMeters] = useState<Meter[]>([]);
   const [startDate, setStartDate] = useState(monthAgo);
@@ -19,11 +20,12 @@ function Reports() {
   const [generated, setGenerated] = useState(false);
 
   useEffect(() => {
-    Promise.all([getZoneConsumption(ZONE_ID), getMetersByZone(ZONE_ID)])
+    setLoading(true);
+    Promise.all([getZoneConsumption(zoneId), getMetersByZone(zoneId)])
       .then(([readingResult, meterResult]) => { setReadings(readingResult.data); setMeters(meterResult.data); })
       .catch(() => setError("Could not load report data. Start JSON Server with npm run server."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [zoneId]);
 
   const filteredReadings = useMemo(() => readings.filter((reading) => reading.date >= startDate && reading.date <= endDate && (meterId === "All" || reading.meterId === meterId)), [readings, startDate, endDate, meterId]);
   const reportData: Consumption[] = useMemo(() => {

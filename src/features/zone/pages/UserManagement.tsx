@@ -5,8 +5,10 @@ import { getMetersByZone } from "../services/meterService";
 import { getCustomersByZone } from "../services/userService";
 import type { Meter } from "../types/meter";
 import type { User } from "../types/user";
+import { useZoneAdmin } from "../ZoneAdminContext";
 
 function UserManagement() {
+  const { zoneId } = useZoneAdmin();
   const navigate = useNavigate();
   const [users, setUsers] = useState<User[]>([]);
   const [meters, setMeters] = useState<Meter[]>([]);
@@ -16,11 +18,12 @@ function UserManagement() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([getCustomersByZone("zone-1"), getMetersByZone("zone-1")])
+    setLoading(true);
+    Promise.all([getCustomersByZone(zoneId), getMetersByZone(zoneId)])
       .then(([userResult, meterResult]) => { setUsers(userResult.data); setMeters(meterResult.data); })
       .catch(() => setError("Could not load customer records. Check that JSON Server is running."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [zoneId]);
 
   const filteredUsers = useMemo(() => users.filter((user) => [user.name, user.email, user.id, user.phone].some((value) => value.toLowerCase().includes(search.toLowerCase()))), [users, search]);
   const ownedMeters = selectedUser ? meters.filter((meter) => meter.customerId === selectedUser.id) : [];

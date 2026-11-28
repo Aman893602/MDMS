@@ -7,11 +7,11 @@ import ZoneStatCard from "../components/ZoneStatCard";
 import ZoneConsumptionChart from "../components/ZoneConsumptionChart";
 import type { Meter, MeterReading } from "../types/meter";
 import type { Alert } from "../types/alert";
-
-const ZONE_ID = "zone-1";
+import { useZoneAdmin } from "../ZoneAdminContext";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const { zoneId, zoneName } = useZoneAdmin();
   const [meters, setMeters] = useState<Meter[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [readings, setReadings] = useState<MeterReading[]>([]);
@@ -21,9 +21,9 @@ function Dashboard() {
 
   useEffect(() => {
     Promise.all([
-      getMetersByZone(ZONE_ID),
-      getOpenAlertsByZone(ZONE_ID),
-      getZoneConsumption(ZONE_ID),
+      getMetersByZone(zoneId),
+      getOpenAlertsByZone(zoneId),
+      getZoneConsumption(zoneId),
     ])
       .then(([meterResult, alertResult, readingResult]) => {
         setMeters(meterResult.data);
@@ -32,7 +32,7 @@ function Dashboard() {
       })
       .catch(() => setError("Could not load zone data. Start JSON Server with npm run server."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [zoneId]);
 
   const activeMeters = meters.filter((meter) => meter.status === "Active").length;
   const averageUsage = readings.length
@@ -56,7 +56,7 @@ function Dashboard() {
     <div className="zone-page">
       <section className="welcome-panel">
         <div>
-          <span className="eyebrow">ZONE OVERVIEW · MANGALORE</span>
+          <span className="eyebrow">ZONE OVERVIEW · {zoneName.toUpperCase()}</span>
           <h1>Good morning, Admin <span aria-hidden="true">✦</span></h1>
           <p>Here’s what’s happening across your zone today.</p>
         </div>

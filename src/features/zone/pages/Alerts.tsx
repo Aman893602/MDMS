@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { getAlertsByZone } from "../services/alertService";
 import type { Alert } from "../types/alert";
+import { useZoneAdmin } from "../ZoneAdminContext";
 
 function Alerts() {
+  const { zoneId } = useZoneAdmin();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [severity, setSeverity] = useState("All");
   const [status, setStatus] = useState("All");
@@ -11,8 +13,9 @@ function Alerts() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getAlertsByZone("zone-1").then(({ data }) => setAlerts(data)).catch(() => setError("Could not load zone alerts. Check that JSON Server is running.")).finally(() => setLoading(false));
-  }, []);
+    setLoading(true);
+    getAlertsByZone(zoneId).then(({ data }) => setAlerts(data)).catch(() => setError("Could not load zone alerts. Check that JSON Server is running.")).finally(() => setLoading(false));
+  }, [zoneId]);
 
   const filtered = useMemo(() => alerts.filter((alert) => (severity === "All" || alert.severity === severity) && (status === "All" || alert.status === status) && [alert.title, alert.id, alert.meterId, alert.message].some((value) => value.toLowerCase().includes(search.toLowerCase()))).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [alerts, search, severity, status]);
   const openCount = alerts.filter((alert) => alert.status === "Open").length;
