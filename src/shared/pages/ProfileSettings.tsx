@@ -11,7 +11,6 @@ import {
   Info,
   Mail,
   MapPin,
-  Pencil,
   Phone,
   RotateCcw,
   Save,

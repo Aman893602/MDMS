@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   CartesianGrid,
@@ -61,10 +60,7 @@ const MeterData = () => {
 
         return afterStart && beforeEnd;
       })
-      .sort(
-        (a, b) =>
-          new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [readings, startDate, endDate]);
 
   // Reset pagination whenever date filters change
@@ -76,25 +72,23 @@ const MeterData = () => {
   const summary = useMemo(() => {
     const totalUnits = filteredReadings.reduce(
       (total, item) => total + Number(item.units || 0),
-      0
+      0,
     );
 
     const totalCost = filteredReadings.reduce(
       (total, item) => total + Number(item.cost || 0),
-      0
+      0,
     );
 
     const highestUsage = filteredReadings.reduce(
       (highest, item) => Math.max(highest, Number(item.units || 0)),
-      0
+      0,
     );
 
     return {
       totalUnits,
       averageUnits:
-        filteredReadings.length > 0
-          ? totalUnits / filteredReadings.length
-          : 0,
+        filteredReadings.length > 0 ? totalUnits / filteredReadings.length : 0,
       highestUsage,
       totalCost,
       totalDays: filteredReadings.length,
@@ -106,33 +100,30 @@ const MeterData = () => {
     () =>
       filteredReadings.map((item) => ({
         date: item.date,
-        label: new Date(`${item.date}T00:00:00`).toLocaleDateString(
-          "en-IN",
-          { day: "2-digit", month: "short" }
-        ),
+        label: new Date(`${item.date}T00:00:00`).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+        }),
         units: Number(item.units || 0),
       })),
-    [filteredReadings]
+    [filteredReadings],
   );
 
   // Pagination calculations
-  const totalPages = Math.ceil(
-    filteredReadings.length / RECORDS_PER_PAGE
-  );
+  const totalPages = Math.ceil(filteredReadings.length / RECORDS_PER_PAGE);
 
   const startIndex = (currentPage - 1) * RECORDS_PER_PAGE;
 
   const paginatedReadings = filteredReadings.slice(
     startIndex,
-    startIndex + RECORDS_PER_PAGE
+    startIndex + RECORDS_PER_PAGE,
   );
 
-  const firstRecord =
-    filteredReadings.length > 0 ? startIndex + 1 : 0;
+  const firstRecord = filteredReadings.length > 0 ? startIndex + 1 : 0;
 
   const lastRecord = Math.min(
     startIndex + RECORDS_PER_PAGE,
-    filteredReadings.length
+    filteredReadings.length,
   );
 
   // Show a compact range of page numbers
