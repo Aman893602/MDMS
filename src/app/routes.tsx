@@ -1,20 +1,24 @@
 
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
-// End User layout
+// =====================================
+// END USER IMPORTS
+// =====================================
+
 import AppLayout from "../features/end-user/components/AppLayout";
 
-// End User pages
 import UserDashboard from "../features/end-user/pages/Dashboard";
 import Bills from "../features/end-user/pages/Bills";
 import BillDetails from "../features/end-user/pages/BillDetails";
 import MeterData from "../features/end-user/pages/MeterData";
 import UserAlerts from "../features/end-user/pages/Alerts";
 
-// Zone Admin layout
+// =====================================
+// ZONE ADMIN IMPORTS
+// =====================================
+
 import ZoneAdminLayout from "../features/zone/components/ZoneAdminLayout";
 
-// Zone Admin pages
 import ZoneDashboard from "../features/zone/pages/Dashboard";
 import MeterManagement from "../features/zone/pages/MeterManagement";
 import MeterDetails from "../features/zone/pages/MeterDetails";
@@ -23,8 +27,15 @@ import Reports from "../features/zone/pages/Reports";
 import ZoneAlerts from "../features/zone/pages/Alerts";
 import Settings from "../features/zone/pages/Settings";
 
-// Shared pages
+// =====================================
+// SHARED IMPORTS
+// =====================================
+
 import ProfileSettings from "../shared/pages/ProfileSettings";
+
+// =====================================
+// ROUTER CONFIGURATION
+// =====================================
 
 const router = createBrowserRouter([
   // Default Route
@@ -36,6 +47,7 @@ const router = createBrowserRouter([
   // =====================================
   // END USER ROUTES
   // =====================================
+
   {
     path: "/user",
     element: <AppLayout />,
@@ -70,6 +82,7 @@ const router = createBrowserRouter([
   // =====================================
   // ZONE ADMIN ROUTES
   // =====================================
+
   {
     path: "/zone",
     element: <ZoneAdminLayout />,
@@ -116,6 +129,7 @@ const router = createBrowserRouter([
   // =====================================
   // SHARED PROFILE & SETTINGS
   // =====================================
+
   {
     path: "/profile",
     element: <AppLayout />,
