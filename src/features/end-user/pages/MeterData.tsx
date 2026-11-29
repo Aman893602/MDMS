@@ -16,6 +16,7 @@ import type { DailyData } from "../types/consumption";
 import "./MeterData.css";
 
 const USER_ID = "C001";
+const RECORDS_PER_PAGE = 10;
 
 const formatDate = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
@@ -28,6 +29,7 @@ const MeterData = () => {
   const [readings, setReadings] = useState<DailyData[]>([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -50,15 +52,27 @@ const MeterData = () => {
     fetchReadings();
   }, []);
 
+  // Filter readings and display latest records first
   const filteredReadings = useMemo(() => {
-    return readings.filter((item) => {
-      const afterStart = !startDate || item.date >= startDate;
-      const beforeEnd = !endDate || item.date <= endDate;
+    return readings
+      .filter((item) => {
+        const afterStart = !startDate || item.date >= startDate;
+        const beforeEnd = !endDate || item.date <= endDate;
 
-      return afterStart && beforeEnd;
-    });
+        return afterStart && beforeEnd;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
   }, [readings, startDate, endDate]);
 
+  // Reset pagination whenever date filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [startDate, endDate]);
+
+  // Summary calculations use all filtered records
   const summary = useMemo(() => {
     const totalUnits = filteredReadings.reduce(
       (total, item) => total + Number(item.units || 0),
@@ -87,6 +101,7 @@ const MeterData = () => {
     };
   }, [filteredReadings]);
 
+  // Chart uses all filtered records
   const chartData = useMemo(
     () =>
       filteredReadings.map((item) => ({
@@ -100,9 +115,49 @@ const MeterData = () => {
     [filteredReadings]
   );
 
+  // Pagination calculations
+  const totalPages = Math.ceil(
+    filteredReadings.length / RECORDS_PER_PAGE
+  );
+
+  const startIndex = (currentPage - 1) * RECORDS_PER_PAGE;
+
+  const paginatedReadings = filteredReadings.slice(
+    startIndex,
+    startIndex + RECORDS_PER_PAGE
+  );
+
+  const firstRecord =
+    filteredReadings.length > 0 ? startIndex + 1 : 0;
+
+  const lastRecord = Math.min(
+    startIndex + RECORDS_PER_PAGE,
+    filteredReadings.length
+  );
+
+  // Show a compact range of page numbers
+  const pageNumbers = useMemo(() => {
+    const pages: number[] = [];
+
+    const start = Math.max(1, currentPage - 2);
+    const end = Math.min(totalPages, currentPage + 2);
+
+    for (let page = start; page <= end; page++) {
+      pages.push(page);
+    }
+
+    return pages;
+  }, [currentPage, totalPages]);
+
   const clearFilters = () => {
     setStartDate("");
     setEndDate("");
+  };
+
+  const goToPage = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
   };
 
   if (loading) {
@@ -198,6 +253,7 @@ const MeterData = () => {
             <h3>Daily Consumption Trend</h3>
             <p>Electricity usage in kWh</p>
           </div>
+
           <span className="meter-record-count">
             {filteredReadings.length} readings
           </span>
@@ -211,11 +267,13 @@ const MeterData = () => {
                 margin={{ top: 15, right: 20, left: 5, bottom: 5 }}
               >
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
+
                 <XAxis
                   dataKey="label"
                   tick={{ fontSize: 12 }}
                   minTickGap={25}
                 />
+
                 <YAxis
                   tick={{ fontSize: 12 }}
                   label={{
@@ -225,6 +283,7 @@ const MeterData = () => {
                     style: { textAnchor: "middle" },
                   }}
                 />
+
                 <Tooltip
                   labelFormatter={(label) => `Date: ${label}`}
                   formatter={(value) => [
@@ -232,6 +291,7 @@ const MeterData = () => {
                     "Consumption",
                   ]}
                 />
+
                 <Line
                   type="monotone"
                   dataKey="units"
@@ -258,6 +318,7 @@ const MeterData = () => {
             <h3>Daily Meter Readings</h3>
             <p>Detailed information from your electricity meter.</p>
           </div>
+
           <span className="meter-record-count">
             {filteredReadings.length} records
           </span>
@@ -277,8 +338,8 @@ const MeterData = () => {
             </thead>
 
             <tbody>
-              {filteredReadings.length > 0 ? (
-                filteredReadings.map((item) => (
+              {paginatedReadings.length > 0 ? (
+                paginatedReadings.map((item) => (
                   <tr key={item.id}>
                     <td>{formatDate(item.date)}</td>
                     <td>{item.meterId}</td>
@@ -302,6 +363,103 @@ const MeterData = () => {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 0 && (
+          <div className="meter-pagination">
+            <div className="meter-pagination-info">
+              Showing <strong>{firstRecord}</strong> to{" "}
+              <strong>{lastRecord}</strong> of{" "}
+              <strong>{filteredReadings.length}</strong> records
+            </div>
+
+            <div className="meter-pagination-controls">
+              <button
+                type="button"
+                className="meter-page-button"
+                disabled={currentPage === 1}
+                onClick={() => goToPage(1)}
+                aria-label="First page"
+              >
+                «
+              </button>
+
+              <button
+                type="button"
+                className="meter-page-button"
+                disabled={currentPage === 1}
+                onClick={() => goToPage(currentPage - 1)}
+              >
+                Previous
+              </button>
+
+              {pageNumbers[0] > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="meter-page-button"
+                    onClick={() => goToPage(1)}
+                  >
+                    1
+                  </button>
+
+                  {pageNumbers[0] > 2 && (
+                    <span className="meter-page-dots">...</span>
+                  )}
+                </>
+              )}
+
+              {pageNumbers.map((page) => (
+                <button
+                  type="button"
+                  key={page}
+                  className={`meter-page-button ${
+                    currentPage === page ? "active" : ""
+                  }`}
+                  aria-current={currentPage === page ? "page" : undefined}
+                  onClick={() => goToPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
+
+              {pageNumbers[pageNumbers.length - 1] < totalPages && (
+                <>
+                  {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && (
+                    <span className="meter-page-dots">...</span>
+                  )}
+
+                  <button
+                    type="button"
+                    className="meter-page-button"
+                    onClick={() => goToPage(totalPages)}
+                  >
+                    {totalPages}
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                className="meter-page-button"
+                disabled={currentPage === totalPages}
+                onClick={() => goToPage(currentPage + 1)}
+              >
+                Next
+              </button>
+
+              <button
+                type="button"
+                className="meter-page-button"
+                disabled={currentPage === totalPages}
+                onClick={() => goToPage(totalPages)}
+                aria-label="Last page"
+              >
+                »
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
