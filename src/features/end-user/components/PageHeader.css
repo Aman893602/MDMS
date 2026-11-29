@@ -1,0 +1,34 @@
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-header__content h1 {
+  color: #183b2c;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.page-header__content p {
+  color: #64748b;
+  font-size: 14px;
+  margin-top: 7px;
+}
+
+.page-header__action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .page-header__content h1 {
+    font-size: 22px;
+  }
+}
