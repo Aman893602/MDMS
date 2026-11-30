@@ -13,7 +13,7 @@ function ZoneConsumptionChart({ data }: ZoneConsumptionChartProps) {
             <XAxis dataKey="date" tickFormatter={(value: string) => new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} tickLine={false} axisLine={false} tick={{ fill: "#8992a5", fontSize: 12 }} minTickGap={24} />
             <YAxis tickLine={false} axisLine={false} tick={{ fill: "#8992a5", fontSize: 12 }} tickFormatter={(value: number) => `${value}`} />
             <Tooltip labelFormatter={(value) => new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" })} formatter={(value) => [`${value} kWh`, "Usage"]} contentStyle={{ borderRadius: 12, border: "1px solid #e9edf4", boxShadow: "0 8px 24px #27344c12" }} />
-            <Line type="monotone" dataKey="units" stroke="#4169e1" strokeWidth={3} dot={false} activeDot={{ r: 5, fill: "#4169e1", stroke: "#fff", strokeWidth: 3 }} />
+            <Line type="monotone" dataKey="units" stroke="#20a846" strokeWidth={3} dot={false} activeDot={{ r: 5, fill: "#20a846", stroke: "#fff", strokeWidth: 3 }} />
           </LineChart>
         </ResponsiveContainer>}
     </div>
