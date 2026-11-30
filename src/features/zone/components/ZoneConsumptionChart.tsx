@@ -7,7 +7,7 @@ function ZoneConsumptionChart({ data }: ZoneConsumptionChartProps) {
   return (
     <div className="zone-consumption-chart">
       {data.length === 0 ? <div className="chart-empty">No consumption readings are available for this period.</div> :
-        <ResponsiveContainer width="100%" height={290}>
+        <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 12, right: 12, left: -16, bottom: 0 }}>
             <CartesianGrid stroke="#edf0f5" vertical={false} />
             <XAxis dataKey="date" tickFormatter={(value: string) => new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} tickLine={false} axisLine={false} tick={{ fill: "#8992a5", fontSize: 12 }} minTickGap={24} />
