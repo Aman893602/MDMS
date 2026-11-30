@@ -1,75 +1,82 @@
-# React + TypeScript + Vite
+# MDMS - Phase 1
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + TypeScript meter management demo with end-user, zone-admin, and enterprise workspaces. JSON Server reads the mock database in `db.json`.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies with `npm ci`. Open two terminals in this folder:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+# Terminal 1: mock API on port 3000
+npm run server
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+# Terminal 2: frontend (open the address printed by Vite)
+npm run dev
 ```
+
+Open `/login` and choose a demo role. The enterprise dashboard is at `/enterprise/dashboard`. The role selector in the sidebar lets you change workspaces without real authentication.
+
+`npm run build` checks TypeScript and creates the production build. `npm run prepare:enterprise` regenerates the enterprise summaries and labels from the existing team fixtures. The prepared data is already in `db.json`; this command is needed only after changing the source fixture records.
+
+## Member 3: Enterprise & Integration
+
+| Page                   | Route                       | What to demonstrate                                                      |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------ |
+| Dashboard              | `/enterprise/dashboard`     | Zone and meter totals, open critical alerts, average monthly consumption |
+| Zone Management        | `/enterprise/zones`         | Search, sort, status filter, Add/Edit form validation                    |
+| Zone details           | `/enterprise/zones/:zoneId` | Summary cards, meter and user tabs for one zone                          |
+| Meter Management       | `/enterprise/meters`        | Zone/status filters, shared meter table, details and edit preview        |
+| User & Role Management | `/enterprise/users`         | Admin/Consumer tabs, search, status chart with year selector             |
+| Reports & Analytics    | `/enterprise/reports`       | Grouped bar chart and totals for 3, 6, or 12 months                      |
+| Alerts                 | `/enterprise/alerts`        | Zone, severity and status filters                                        |
+| Audit Logs             | `/enterprise/audit-logs`    | User-name, result and date filters                                       |
+| Enterprise Settings    | `/enterprise/settings`      | Loaded defaults and form validation                                      |
+
+The foundation also includes shared navigation, a responsive sidebar, a remembered light/dark theme, authentication form previews, shared profile/settings, lazy-loaded routes, 404/error screens, `/maintenance`, and `/access-denied`.
+
+## Explain the code in four steps
+
+1. **Database:** `db.json` stores users, zones, meters, alerts, logs, settings, and chart series. JSON Server exposes these as URLs, such as `/zones`.
+2. **Services:** `src/features/enterprise/services/enterpriseService.ts` contains typed GET functions that use the team's single Axios instance in `src/services/http.ts`.
+3. **Routes:** `src/app/routes.tsx` connects each URL to a page. A page's `loader` calls the services before displaying the page. React Router also handles loading and error screens.
+4. **Pages:** Each file in `src/features/enterprise/pages` uses `useLoaderData` to read its loader result and renders shared cards, tables, forms, or Recharts charts.
+
+Example: Opening Zone Management runs its loader, which calls `getZonePage`. Axios requests `/zones?_page=1&_per_page=8&_sort=name`. JSON Server returns the page and total count; `DataTable` displays them.
+
+Filters are stored in the browser URL. Submitting filters, changing sort, or moving between pages updates that URL and reloads the table through JSON Server. Filtering and pagination happen on the server for the enterprise tables and shared zone meter table.
+
+## Shared components
+
+- `src/shared/layout/AppLayout.tsx`: one header/sidebar layout for all three roles.
+- `src/shared/layout/navigation.ts`: role-specific menus and demo-user IDs.
+- `src/shared/components/DataTable.tsx`: table rendering, sorting controls, and pagination.
+- `src/shared/components/MeterTable.tsx`: the same meter table in zone and enterprise views; `showZone` adds the enterprise zone column.
+- `StatCard`, `PageHeader`, `StatusBadge`, `TableFilters`, and `Modal`: reusable UI pieces.
+- `src/shared/styles/workspace.css`: shared styling, responsive layout, and theme variables.
+
+## Two-minute enterprise demo
+
+1. Choose **Enterprise admin** on the login page. Explain that this role sees all zones.
+2. Show the dashboard totals and consumption chart. Critical alerts count only open critical alerts; consumption is the average of the 12 stored monthly totals for each zone.
+3. Open **Zone Management**, search a zone, and open its details. Switch between its meters and users.
+4. Open **Meter Management**, choose a zone, apply filters, and move to the next page. Explain that the zone member uses this same table without the zone column.
+5. Open **User & Role Management** and switch between Admins and Consumers. Change the year of the mock status snapshot.
+6. Show the report period filter, alert filters, and audit-log date filter.
+7. Open Settings, change a value, and validate it. Explain that Phase 1 validates forms but never saves changes.
+8. Toggle the theme, refresh to show it is remembered, and use the role selector to demonstrate the integrated team project.
+
+A short explanation: "My module gives the enterprise administrator a view across all zones. Each route loads data from JSON Server through a typed service function. Shared components display that data consistently. Filters and pagination go back to the server. This phase is read-only, so forms validate input without modifying the database."
+
+## Phase 1 boundaries
+
+There is no real login, role enforcement, email sending, payment processing, or data editing. Role switching and authentication screens are demo navigation. Validation messages state that nothing was saved. Settings are loaded from JSON Server; only the theme and demo-role preference are remembered locally.
+
+`scripts/prepare-enterprise-data.mjs` enriches the existing fixtures with names/counts and enterprise chart summaries. Yearly user-status records are mock snapshots; the latest snapshot matches current user statuses. The earlier snapshot is demonstration data. Data summaries are generated at development time because this phase is read-only.
+
+The existing end-user and zone modules were contributed by teammates. Some of their original pages still have lint warnings/errors and older client-side filtering; these remain follow-up team tasks. Enterprise pages and the shared zone meter table use server queries.
+
+## Git workflow
+
+Work on `feature/enterprise`, review `git diff`, commit the changes, and open a PR to `main`. A teammate should review the PR before merging. Do not commit `node_modules` or `dist`.

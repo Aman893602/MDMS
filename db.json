@@ -8,7 +8,8 @@
       "role": "EnterpriseAdmin",
       "zoneId": null,
       "status": "Active",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "All zones"
     },
     {
       "id": "ZA001",
@@ -18,7 +19,8 @@
       "role": "ZoneAdmin",
       "zoneId": "Z001",
       "status": "Active",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C001",
@@ -29,7 +31,8 @@
       "zoneId": "Z001",
       "status": "Inactive",
       "address": "10 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C002",
@@ -40,7 +43,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "11 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C003",
@@ -51,7 +55,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "12 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C004",
@@ -62,7 +67,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "13 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C005",
@@ -73,7 +79,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "14 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C006",
@@ -84,7 +91,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "15 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C007",
@@ -95,7 +103,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "16 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C008",
@@ -106,7 +115,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "17 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C009",
@@ -117,7 +127,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "18 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C010",
@@ -128,7 +139,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "19 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C011",
@@ -139,7 +151,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "20 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "C012",
@@ -150,7 +163,8 @@
       "zoneId": "Z001",
       "status": "Active",
       "address": "21 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "ZA002",
@@ -160,7 +174,8 @@
       "role": "ZoneAdmin",
       "zoneId": "Z002",
       "status": "Active",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C013",
@@ -171,7 +186,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "22 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C014",
@@ -182,7 +198,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "23 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C015",
@@ -193,7 +210,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "24 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C016",
@@ -204,7 +222,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "25 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C017",
@@ -215,7 +234,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "26 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C018",
@@ -226,7 +246,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "27 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C019",
@@ -237,7 +258,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "28 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C020",
@@ -248,7 +270,8 @@
       "zoneId": "Z002",
       "status": "Inactive",
       "address": "29 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C021",
@@ -259,7 +282,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "30 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C022",
@@ -270,7 +294,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "31 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C023",
@@ -281,7 +306,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "32 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "C024",
@@ -292,7 +318,8 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "33 Main Road, Mangalore",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "ZA003",
@@ -302,7 +329,8 @@
       "role": "ZoneAdmin",
       "zoneId": "Z003",
       "status": "Active",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C025",
@@ -313,7 +341,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "34 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C026",
@@ -324,7 +353,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "35 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C027",
@@ -335,7 +365,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "36 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C028",
@@ -346,7 +377,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "37 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C029",
@@ -357,7 +389,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "38 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C030",
@@ -368,7 +401,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "39 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C031",
@@ -379,7 +413,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "40 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C032",
@@ -390,7 +425,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "41 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C033",
@@ -401,7 +437,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "42 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C034",
@@ -412,7 +449,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "43 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C035",
@@ -423,7 +461,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "44 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "C036",
@@ -434,7 +473,8 @@
       "zoneId": "Z003",
       "status": "Active",
       "address": "45 Main Road, Udupi",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "ZA004",
@@ -444,7 +484,8 @@
       "role": "ZoneAdmin",
       "zoneId": "Z004",
       "status": "Active",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C037",
@@ -455,7 +496,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "46 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C038",
@@ -466,7 +508,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "47 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C039",
@@ -477,7 +520,8 @@
       "zoneId": "Z004",
       "status": "Inactive",
       "address": "48 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C040",
@@ -488,7 +532,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "49 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C041",
@@ -499,7 +544,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "50 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C042",
@@ -510,7 +556,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "51 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C043",
@@ -521,7 +568,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "52 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C044",
@@ -532,7 +580,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "53 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C045",
@@ -543,7 +592,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "54 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C046",
@@ -554,7 +604,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "55 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C047",
@@ -565,7 +616,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "56 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "C048",
@@ -576,7 +628,8 @@
       "zoneId": "Z004",
       "status": "Active",
       "address": "57 Main Road, Puttur",
-      "password": "demo-only"
+      "password": "demo-only",
+      "zoneName": "Puttur Rural"
     }
   ],
   "zones": [
@@ -587,7 +640,11 @@
       "pincode": "575001",
       "description": "Northern Mangalore service area",
       "status": "Active",
-      "adminId": "ZA001"
+      "adminId": "ZA001",
+      "adminName": "Mangalore North Admin",
+      "meterCount": 16,
+      "activeMeterCount": 16,
+      "customerCount": 12
     },
     {
       "id": "Z002",
@@ -596,7 +653,11 @@
       "pincode": "575002",
       "description": "Southern Mangalore service area",
       "status": "Active",
-      "adminId": "ZA002"
+      "adminId": "ZA002",
+      "adminName": "Mangalore South Admin",
+      "meterCount": 16,
+      "activeMeterCount": 15,
+      "customerCount": 12
     },
     {
       "id": "Z003",
@@ -605,7 +666,11 @@
       "pincode": "576101",
       "description": "Central Udupi service area",
       "status": "Active",
-      "adminId": "ZA003"
+      "adminId": "ZA003",
+      "adminName": "Udupi Central Admin",
+      "meterCount": 16,
+      "activeMeterCount": 15,
+      "customerCount": 12
     },
     {
       "id": "Z004",
@@ -614,7 +679,11 @@
       "pincode": "574201",
       "description": "Puttur and nearby rural service area",
       "status": "Active",
-      "adminId": "ZA004"
+      "adminId": "ZA004",
+      "adminName": "Puttur Rural Admin",
+      "meterCount": 15,
+      "activeMeterCount": 15,
+      "customerCount": 12
     }
   ],
   "meters": [
@@ -628,7 +697,11 @@
       "installedDate": "2023-02-06",
       "tariffCategory": "Commercial",
       "lastReading": 12429.61,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C001",
+      "ownerName": "Aarav Shetty",
+      "zoneName": "Mangalore North",
+      "address": "10 Main Road, Mangalore"
     },
     {
       "id": "M0002",
@@ -640,7 +713,11 @@
       "installedDate": "2024-03-07",
       "tariffCategory": "Commercial",
       "lastReading": 12626.82,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C001",
+      "ownerName": "Aarav Shetty",
+      "zoneName": "Mangalore North",
+      "address": "10 Main Road, Mangalore"
     },
     {
       "id": "M0003",
@@ -652,7 +729,11 @@
       "installedDate": "2022-04-08",
       "tariffCategory": "Domestic",
       "lastReading": 12604.71,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C002",
+      "ownerName": "Vihaan Hegde",
+      "zoneName": "Mangalore North",
+      "address": "11 Main Road, Mangalore"
     },
     {
       "id": "M0004",
@@ -664,7 +745,11 @@
       "installedDate": "2023-05-09",
       "tariffCategory": "Industrial",
       "lastReading": 12449.02,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C003",
+      "ownerName": "Aditya Naik",
+      "zoneName": "Mangalore North",
+      "address": "12 Main Road, Mangalore"
     },
     {
       "id": "M0005",
@@ -676,7 +761,11 @@
       "installedDate": "2024-06-10",
       "tariffCategory": "Industrial",
       "lastReading": 12789.06,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C004",
+      "ownerName": "Ishaan Reddy",
+      "zoneName": "Mangalore North",
+      "address": "13 Main Road, Mangalore"
     },
     {
       "id": "M0006",
@@ -688,7 +777,11 @@
       "installedDate": "2022-07-11",
       "tariffCategory": "Domestic",
       "lastReading": 12695.65,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C005",
+      "ownerName": "Arjun Shetty",
+      "zoneName": "Mangalore North",
+      "address": "14 Main Road, Mangalore"
     },
     {
       "id": "M0007",
@@ -700,7 +793,11 @@
       "installedDate": "2023-08-12",
       "tariffCategory": "Domestic",
       "lastReading": 12914.23,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C005",
+      "ownerName": "Arjun Shetty",
+      "zoneName": "Mangalore North",
+      "address": "14 Main Road, Mangalore"
     },
     {
       "id": "M0008",
@@ -712,7 +809,11 @@
       "installedDate": "2024-09-13",
       "tariffCategory": "Commercial",
       "lastReading": 12954.7,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C006",
+      "ownerName": "Sai Hegde",
+      "zoneName": "Mangalore North",
+      "address": "15 Main Road, Mangalore"
     },
     {
       "id": "M0009",
@@ -724,7 +825,11 @@
       "installedDate": "2022-10-14",
       "tariffCategory": "Commercial",
       "lastReading": 13116.62,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C007",
+      "ownerName": "Rohan Naik",
+      "zoneName": "Mangalore North",
+      "address": "16 Main Road, Mangalore"
     },
     {
       "id": "M0010",
@@ -736,7 +841,11 @@
       "installedDate": "2023-11-15",
       "tariffCategory": "Industrial",
       "lastReading": 13183.39,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C008",
+      "ownerName": "Kiran Reddy",
+      "zoneName": "Mangalore North",
+      "address": "17 Main Road, Mangalore"
     },
     {
       "id": "M0011",
@@ -748,7 +857,11 @@
       "installedDate": "2024-12-16",
       "tariffCategory": "Industrial",
       "lastReading": 13177.28,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C009",
+      "ownerName": "Rahul Shetty",
+      "zoneName": "Mangalore North",
+      "address": "18 Main Road, Mangalore"
     },
     {
       "id": "M0012",
@@ -760,7 +873,11 @@
       "installedDate": "2022-01-17",
       "tariffCategory": "Commercial",
       "lastReading": 13386.6,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C009",
+      "ownerName": "Rahul Shetty",
+      "zoneName": "Mangalore North",
+      "address": "18 Main Road, Mangalore"
     },
     {
       "id": "M0013",
@@ -772,7 +889,11 @@
       "installedDate": "2023-02-18",
       "tariffCategory": "Domestic",
       "lastReading": 13261.08,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C010",
+      "ownerName": "Ananya Hegde",
+      "zoneName": "Mangalore North",
+      "address": "19 Main Road, Mangalore"
     },
     {
       "id": "M0014",
@@ -784,7 +905,11 @@
       "installedDate": "2024-03-19",
       "tariffCategory": "Industrial",
       "lastReading": 13379.67,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C011",
+      "ownerName": "Diya Naik",
+      "zoneName": "Mangalore North",
+      "address": "20 Main Road, Mangalore"
     },
     {
       "id": "M0015",
@@ -796,7 +921,11 @@
       "installedDate": "2022-04-20",
       "tariffCategory": "Industrial",
       "lastReading": 13431.78,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C012",
+      "ownerName": "Ira Reddy",
+      "zoneName": "Mangalore North",
+      "address": "21 Main Road, Mangalore"
     },
     {
       "id": "M0016",
@@ -808,7 +937,11 @@
       "installedDate": "2023-05-21",
       "tariffCategory": "Domestic",
       "lastReading": 13674.82,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C012",
+      "ownerName": "Ira Reddy",
+      "zoneName": "Mangalore North",
+      "address": "21 Main Road, Mangalore"
     },
     {
       "id": "M0017",
@@ -820,7 +953,11 @@
       "installedDate": "2024-06-22",
       "tariffCategory": "Industrial",
       "lastReading": 13544.49,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C013",
+      "ownerName": "Meera Rao",
+      "zoneName": "Mangalore South",
+      "address": "22 Main Road, Mangalore"
     },
     {
       "id": "M0018",
@@ -832,7 +969,11 @@
       "installedDate": "2022-07-23",
       "tariffCategory": "Domestic",
       "lastReading": 13655.09,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C013",
+      "ownerName": "Meera Rao",
+      "zoneName": "Mangalore South",
+      "address": "22 Main Road, Mangalore"
     },
     {
       "id": "M0019",
@@ -844,7 +985,11 @@
       "installedDate": "2023-08-24",
       "tariffCategory": "Domestic",
       "lastReading": 13742.19,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C014",
+      "ownerName": "Nisha Pai",
+      "zoneName": "Mangalore South",
+      "address": "23 Main Road, Mangalore"
     },
     {
       "id": "M0020",
@@ -856,7 +1001,11 @@
       "installedDate": "2024-09-05",
       "tariffCategory": "Commercial",
       "lastReading": 13825.04,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C015",
+      "ownerName": "Pooja Sharma",
+      "zoneName": "Mangalore South",
+      "address": "24 Main Road, Mangalore"
     },
     {
       "id": "M0021",
@@ -868,7 +1017,11 @@
       "installedDate": "2022-10-06",
       "tariffCategory": "Commercial",
       "lastReading": 13907.74,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C016",
+      "ownerName": "Kavya Gowda",
+      "zoneName": "Mangalore South",
+      "address": "25 Main Road, Mangalore"
     },
     {
       "id": "M0022",
@@ -880,7 +1033,11 @@
       "installedDate": "2023-11-07",
       "tariffCategory": "Industrial",
       "lastReading": 14052.05,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C017",
+      "ownerName": "Sneha Rao",
+      "zoneName": "Mangalore South",
+      "address": "26 Main Road, Mangalore"
     },
     {
       "id": "M0023",
@@ -892,7 +1049,11 @@
       "installedDate": "2024-12-08",
       "tariffCategory": "Commercial",
       "lastReading": 14048.12,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C017",
+      "ownerName": "Sneha Rao",
+      "zoneName": "Mangalore South",
+      "address": "26 Main Road, Mangalore"
     },
     {
       "id": "M0024",
@@ -904,7 +1065,11 @@
       "installedDate": "2022-01-09",
       "tariffCategory": "Industrial",
       "lastReading": 14337.5,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C018",
+      "ownerName": "Varun Pai",
+      "zoneName": "Mangalore South",
+      "address": "27 Main Road, Mangalore"
     },
     {
       "id": "M0025",
@@ -916,7 +1081,11 @@
       "installedDate": "2023-02-10",
       "tariffCategory": "Commercial",
       "lastReading": 14212.27,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C019",
+      "ownerName": "Manoj Sharma",
+      "zoneName": "Mangalore South",
+      "address": "28 Main Road, Mangalore"
     },
     {
       "id": "M0026",
@@ -928,7 +1097,11 @@
       "installedDate": "2024-03-11",
       "tariffCategory": "Industrial",
       "lastReading": 14281.77,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C020",
+      "ownerName": "Naveen Gowda",
+      "zoneName": "Mangalore South",
+      "address": "29 Main Road, Mangalore"
     },
     {
       "id": "M0027",
@@ -940,7 +1113,11 @@
       "installedDate": "2022-04-12",
       "tariffCategory": "Commercial",
       "lastReading": 14669.23,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C021",
+      "ownerName": "Priya Rao",
+      "zoneName": "Mangalore South",
+      "address": "30 Main Road, Mangalore"
     },
     {
       "id": "M0028",
@@ -952,7 +1129,11 @@
       "installedDate": "2023-05-13",
       "tariffCategory": "Domestic",
       "lastReading": 14532.15,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C021",
+      "ownerName": "Priya Rao",
+      "zoneName": "Mangalore South",
+      "address": "30 Main Road, Mangalore"
     },
     {
       "id": "M0029",
@@ -964,7 +1145,11 @@
       "installedDate": "2024-06-14",
       "tariffCategory": "Commercial",
       "lastReading": 14698.09,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C022",
+      "ownerName": "Divya Pai",
+      "zoneName": "Mangalore South",
+      "address": "31 Main Road, Mangalore"
     },
     {
       "id": "M0030",
@@ -976,7 +1161,11 @@
       "installedDate": "2022-07-15",
       "tariffCategory": "Domestic",
       "lastReading": 14627.68,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C023",
+      "ownerName": "Aarav Sharma",
+      "zoneName": "Mangalore South",
+      "address": "32 Main Road, Mangalore"
     },
     {
       "id": "M0031",
@@ -988,7 +1177,11 @@
       "installedDate": "2023-08-16",
       "tariffCategory": "Commercial",
       "lastReading": 14966.32,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C023",
+      "ownerName": "Aarav Sharma",
+      "zoneName": "Mangalore South",
+      "address": "32 Main Road, Mangalore"
     },
     {
       "id": "M0032",
@@ -1000,7 +1193,11 @@
       "installedDate": "2024-09-17",
       "tariffCategory": "Commercial",
       "lastReading": 14780.13,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C024",
+      "ownerName": "Vihaan Gowda",
+      "zoneName": "Mangalore South",
+      "address": "33 Main Road, Mangalore"
     },
     {
       "id": "M0033",
@@ -1012,7 +1209,11 @@
       "installedDate": "2022-10-18",
       "tariffCategory": "Industrial",
       "lastReading": 15098.03,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C025",
+      "ownerName": "Aditya Kumar",
+      "zoneName": "Udupi Central",
+      "address": "34 Main Road, Udupi"
     },
     {
       "id": "M0034",
@@ -1024,7 +1225,11 @@
       "installedDate": "2023-11-19",
       "tariffCategory": "Commercial",
       "lastReading": 15254.94,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C025",
+      "ownerName": "Aditya Kumar",
+      "zoneName": "Udupi Central",
+      "address": "34 Main Road, Udupi"
     },
     {
       "id": "M0035",
@@ -1036,7 +1241,11 @@
       "installedDate": "2024-12-20",
       "tariffCategory": "Commercial",
       "lastReading": 15158.76,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C026",
+      "ownerName": "Ishaan Bhat",
+      "zoneName": "Udupi Central",
+      "address": "35 Main Road, Udupi"
     },
     {
       "id": "M0036",
@@ -1048,7 +1257,11 @@
       "installedDate": "2022-01-21",
       "tariffCategory": "Commercial",
       "lastReading": 15141.44,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C027",
+      "ownerName": "Arjun Patil",
+      "zoneName": "Udupi Central",
+      "address": "36 Main Road, Udupi"
     },
     {
       "id": "M0037",
@@ -1060,7 +1273,11 @@
       "installedDate": "2023-02-22",
       "tariffCategory": "Industrial",
       "lastReading": 15408.27,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C028",
+      "ownerName": "Sai Kulkarni",
+      "zoneName": "Udupi Central",
+      "address": "37 Main Road, Udupi"
     },
     {
       "id": "M0038",
@@ -1072,7 +1289,11 @@
       "installedDate": "2024-03-23",
       "tariffCategory": "Domestic",
       "lastReading": 15426.25,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C029",
+      "ownerName": "Rohan Kumar",
+      "zoneName": "Udupi Central",
+      "address": "38 Main Road, Udupi"
     },
     {
       "id": "M0039",
@@ -1084,7 +1305,11 @@
       "installedDate": "2022-04-24",
       "tariffCategory": "Commercial",
       "lastReading": 15298.09,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C029",
+      "ownerName": "Rohan Kumar",
+      "zoneName": "Udupi Central",
+      "address": "38 Main Road, Udupi"
     },
     {
       "id": "M0040",
@@ -1096,7 +1321,11 @@
       "installedDate": "2023-05-05",
       "tariffCategory": "Industrial",
       "lastReading": 15408.92,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C030",
+      "ownerName": "Kiran Bhat",
+      "zoneName": "Udupi Central",
+      "address": "39 Main Road, Udupi"
     },
     {
       "id": "M0041",
@@ -1108,7 +1337,11 @@
       "installedDate": "2024-06-06",
       "tariffCategory": "Domestic",
       "lastReading": 15815.09,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C031",
+      "ownerName": "Rahul Patil",
+      "zoneName": "Udupi Central",
+      "address": "40 Main Road, Udupi"
     },
     {
       "id": "M0042",
@@ -1120,7 +1353,11 @@
       "installedDate": "2022-07-07",
       "tariffCategory": "Domestic",
       "lastReading": 15623.99,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C032",
+      "ownerName": "Ananya Kulkarni",
+      "zoneName": "Udupi Central",
+      "address": "41 Main Road, Udupi"
     },
     {
       "id": "M0043",
@@ -1132,7 +1369,11 @@
       "installedDate": "2023-08-08",
       "tariffCategory": "Industrial",
       "lastReading": 15897.94,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C033",
+      "ownerName": "Diya Kumar",
+      "zoneName": "Udupi Central",
+      "address": "42 Main Road, Udupi"
     },
     {
       "id": "M0044",
@@ -1144,7 +1385,11 @@
       "installedDate": "2024-09-09",
       "tariffCategory": "Domestic",
       "lastReading": 16058.41,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C033",
+      "ownerName": "Diya Kumar",
+      "zoneName": "Udupi Central",
+      "address": "42 Main Road, Udupi"
     },
     {
       "id": "M0045",
@@ -1156,7 +1401,11 @@
       "installedDate": "2022-10-10",
       "tariffCategory": "Domestic",
       "lastReading": 15777.84,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C034",
+      "ownerName": "Ira Bhat",
+      "zoneName": "Udupi Central",
+      "address": "43 Main Road, Udupi"
     },
     {
       "id": "M0046",
@@ -1168,7 +1417,11 @@
       "installedDate": "2023-11-11",
       "tariffCategory": "Commercial",
       "lastReading": 16078.47,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C034",
+      "ownerName": "Ira Bhat",
+      "zoneName": "Udupi Central",
+      "address": "43 Main Road, Udupi"
     },
     {
       "id": "M0047",
@@ -1180,7 +1433,11 @@
       "installedDate": "2024-12-12",
       "tariffCategory": "Commercial",
       "lastReading": 16220.11,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C035",
+      "ownerName": "Meera Patil",
+      "zoneName": "Udupi Central",
+      "address": "44 Main Road, Udupi"
     },
     {
       "id": "M0048",
@@ -1192,7 +1449,11 @@
       "installedDate": "2022-01-13",
       "tariffCategory": "Commercial",
       "lastReading": 16105.22,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C036",
+      "ownerName": "Nisha Kulkarni",
+      "zoneName": "Udupi Central",
+      "address": "45 Main Road, Udupi"
     },
     {
       "id": "M0049",
@@ -1204,7 +1465,11 @@
       "installedDate": "2023-02-14",
       "tariffCategory": "Commercial",
       "lastReading": 16268.26,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C037",
+      "ownerName": "Pooja Hegde",
+      "zoneName": "Puttur Rural",
+      "address": "46 Main Road, Puttur"
     },
     {
       "id": "M0050",
@@ -1216,7 +1481,11 @@
       "installedDate": "2024-03-15",
       "tariffCategory": "Domestic",
       "lastReading": 16202.52,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C037",
+      "ownerName": "Pooja Hegde",
+      "zoneName": "Puttur Rural",
+      "address": "46 Main Road, Puttur"
     },
     {
       "id": "M0051",
@@ -1228,7 +1497,11 @@
       "installedDate": "2022-04-16",
       "tariffCategory": "Domestic",
       "lastReading": 16717.02,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C038",
+      "ownerName": "Kavya Naik",
+      "zoneName": "Puttur Rural",
+      "address": "47 Main Road, Puttur"
     },
     {
       "id": "M0052",
@@ -1240,7 +1513,11 @@
       "installedDate": "2023-05-17",
       "tariffCategory": "Commercial",
       "lastReading": 16366.78,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C039",
+      "ownerName": "Sneha Reddy",
+      "zoneName": "Puttur Rural",
+      "address": "48 Main Road, Puttur"
     },
     {
       "id": "M0053",
@@ -1252,7 +1529,11 @@
       "installedDate": "2024-06-18",
       "tariffCategory": "Commercial",
       "lastReading": 16665.96,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C040",
+      "ownerName": "Varun Shetty",
+      "zoneName": "Puttur Rural",
+      "address": "49 Main Road, Puttur"
     },
     {
       "id": "M0054",
@@ -1264,7 +1545,11 @@
       "installedDate": "2022-07-19",
       "tariffCategory": "Industrial",
       "lastReading": 16932.34,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C041",
+      "ownerName": "Manoj Hegde",
+      "zoneName": "Puttur Rural",
+      "address": "50 Main Road, Puttur"
     },
     {
       "id": "M0055",
@@ -1276,7 +1561,11 @@
       "installedDate": "2023-08-20",
       "tariffCategory": "Commercial",
       "lastReading": 16630.26,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C041",
+      "ownerName": "Manoj Hegde",
+      "zoneName": "Puttur Rural",
+      "address": "50 Main Road, Puttur"
     },
     {
       "id": "M0056",
@@ -1288,7 +1577,11 @@
       "installedDate": "2024-09-21",
       "tariffCategory": "Industrial",
       "lastReading": 17131.68,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C042",
+      "ownerName": "Naveen Naik",
+      "zoneName": "Puttur Rural",
+      "address": "51 Main Road, Puttur"
     },
     {
       "id": "M0057",
@@ -1300,7 +1593,11 @@
       "installedDate": "2022-10-22",
       "tariffCategory": "Industrial",
       "lastReading": 16810.14,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C043",
+      "ownerName": "Priya Reddy",
+      "zoneName": "Puttur Rural",
+      "address": "52 Main Road, Puttur"
     },
     {
       "id": "M0058",
@@ -1312,7 +1609,11 @@
       "installedDate": "2023-11-23",
       "tariffCategory": "Industrial",
       "lastReading": 16974.51,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C044",
+      "ownerName": "Divya Shetty",
+      "zoneName": "Puttur Rural",
+      "address": "53 Main Road, Puttur"
     },
     {
       "id": "M0059",
@@ -1324,7 +1625,11 @@
       "installedDate": "2024-12-24",
       "tariffCategory": "Domestic",
       "lastReading": 17245.55,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C045",
+      "ownerName": "Aarav Hegde",
+      "zoneName": "Puttur Rural",
+      "address": "54 Main Road, Puttur"
     },
     {
       "id": "M0060",
@@ -1336,7 +1641,11 @@
       "installedDate": "2022-01-05",
       "tariffCategory": "Commercial",
       "lastReading": 17234.74,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C045",
+      "ownerName": "Aarav Hegde",
+      "zoneName": "Puttur Rural",
+      "address": "54 Main Road, Puttur"
     },
     {
       "id": "M0061",
@@ -1348,7 +1657,11 @@
       "installedDate": "2023-02-06",
       "tariffCategory": "Domestic",
       "lastReading": 17207.67,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C046",
+      "ownerName": "Vihaan Naik",
+      "zoneName": "Puttur Rural",
+      "address": "55 Main Road, Puttur"
     },
     {
       "id": "M0062",
@@ -1360,7 +1673,11 @@
       "installedDate": "2024-03-07",
       "tariffCategory": "Domestic",
       "lastReading": 17459.39,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C047",
+      "ownerName": "Aditya Reddy",
+      "zoneName": "Puttur Rural",
+      "address": "56 Main Road, Puttur"
     },
     {
       "id": "M0063",
@@ -1372,7 +1689,11 @@
       "installedDate": "2022-04-08",
       "tariffCategory": "Domestic",
       "lastReading": 17303.82,
-      "lastReadingDate": "2026-11-25"
+      "lastReadingDate": "2026-11-25",
+      "customerId": "C048",
+      "ownerName": "Ishaan Shetty",
+      "zoneName": "Puttur Rural",
+      "address": "57 Main Road, Puttur"
     }
   ],
   "bills": [
@@ -192856,7 +193177,8 @@
       "severity": "Critical",
       "status": "Resolved",
       "createdAt": "2026-11-01T07:00:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "A002",
@@ -192868,7 +193190,8 @@
       "severity": "Critical",
       "status": "Open",
       "createdAt": "2026-11-02T08:07:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "A003",
@@ -192880,7 +193203,8 @@
       "severity": "Low",
       "status": "Open",
       "createdAt": "2026-11-03T09:14:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "A004",
@@ -192892,7 +193216,8 @@
       "severity": "High",
       "status": "Open",
       "createdAt": "2026-11-04T10:21:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "A005",
@@ -192904,7 +193229,8 @@
       "severity": "High",
       "status": "Resolved",
       "createdAt": "2026-11-05T11:28:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "A006",
@@ -192916,7 +193242,8 @@
       "severity": "High",
       "status": "Open",
       "createdAt": "2026-11-06T12:35:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "A007",
@@ -192928,7 +193255,8 @@
       "severity": "Medium",
       "status": "Open",
       "createdAt": "2026-11-07T13:42:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "A008",
@@ -192940,7 +193268,8 @@
       "severity": "Low",
       "status": "Open",
       "createdAt": "2026-11-08T14:49:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "A009",
@@ -192952,7 +193281,8 @@
       "severity": "Medium",
       "status": "Resolved",
       "createdAt": "2026-11-09T15:56:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "A010",
@@ -192964,7 +193294,8 @@
       "severity": "High",
       "status": "Open",
       "createdAt": "2026-11-10T16:03:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "A011",
@@ -192976,7 +193307,8 @@
       "severity": "Low",
       "status": "Open",
       "createdAt": "2026-11-11T17:10:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "A012",
@@ -192988,7 +193320,8 @@
       "severity": "Critical",
       "status": "Open",
       "createdAt": "2026-11-12T18:17:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "A013",
@@ -193000,7 +193333,8 @@
       "severity": "Critical",
       "status": "Resolved",
       "createdAt": "2026-11-13T07:24:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "A014",
@@ -193012,7 +193346,8 @@
       "severity": "Medium",
       "status": "Open",
       "createdAt": "2026-11-14T08:31:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "A015",
@@ -193024,7 +193359,8 @@
       "severity": "High",
       "status": "Open",
       "createdAt": "2026-11-15T09:38:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "A016",
@@ -193036,7 +193372,8 @@
       "severity": "Critical",
       "status": "Open",
       "createdAt": "2026-11-16T10:45:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "A017",
@@ -193048,7 +193385,8 @@
       "severity": "Medium",
       "status": "Resolved",
       "createdAt": "2026-11-17T11:52:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "A018",
@@ -193060,7 +193398,8 @@
       "severity": "Medium",
       "status": "Open",
       "createdAt": "2026-11-18T12:59:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "A019",
@@ -193072,7 +193411,8 @@
       "severity": "Critical",
       "status": "Open",
       "createdAt": "2026-11-19T13:06:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "A020",
@@ -193084,7 +193424,8 @@
       "severity": "Low",
       "status": "Open",
       "createdAt": "2026-11-20T14:13:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Puttur Rural"
     },
     {
       "id": "A021",
@@ -193096,7 +193437,8 @@
       "severity": "Low",
       "status": "Resolved",
       "createdAt": "2026-11-21T15:20:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore North"
     },
     {
       "id": "A022",
@@ -193108,7 +193450,8 @@
       "severity": "Critical",
       "status": "Open",
       "createdAt": "2026-11-22T16:27:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Mangalore South"
     },
     {
       "id": "A023",
@@ -193120,7 +193463,8 @@
       "severity": "High",
       "status": "Open",
       "createdAt": "2026-11-23T17:34:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Udupi Central"
     },
     {
       "id": "A024",
@@ -193132,7 +193476,8 @@
       "severity": "Low",
       "status": "Open",
       "createdAt": "2026-11-24T18:41:00",
-      "source": "Meter Monitoring"
+      "source": "Meter Monitoring",
+      "zoneName": "Puttur Rural"
     }
   ],
   "notifications": [
@@ -193347,7 +193692,8 @@
       "resourceId": "M0042",
       "timestamp": "2026-11-01T08:00:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL002",
@@ -193358,7 +193704,8 @@
       "resourceId": "M0003",
       "timestamp": "2026-11-02T09:13:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL003",
@@ -193369,7 +193716,8 @@
       "resourceId": "M0055",
       "timestamp": "2026-11-03T10:26:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL004",
@@ -193380,7 +193728,8 @@
       "resourceId": "M0004",
       "timestamp": "2026-11-04T11:39:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     },
     {
       "id": "AL005",
@@ -193391,7 +193740,8 @@
       "resourceId": "M0036",
       "timestamp": "2026-11-05T12:52:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL006",
@@ -193402,7 +193752,8 @@
       "resourceId": "M0029",
       "timestamp": "2026-11-06T13:05:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL007",
@@ -193413,7 +193764,8 @@
       "resourceId": "M0041",
       "timestamp": "2026-11-07T14:18:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL008",
@@ -193424,7 +193776,8 @@
       "resourceId": "M0009",
       "timestamp": "2026-11-08T15:31:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     },
     {
       "id": "AL009",
@@ -193435,7 +193788,8 @@
       "resourceId": "M0050",
       "timestamp": "2026-11-09T16:44:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL010",
@@ -193446,7 +193800,8 @@
       "resourceId": "M0060",
       "timestamp": "2026-11-10T17:57:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL011",
@@ -193457,7 +193812,8 @@
       "resourceId": "M0018",
       "timestamp": "2026-11-11T08:10:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL012",
@@ -193468,7 +193824,8 @@
       "resourceId": "M0047",
       "timestamp": "2026-11-12T09:23:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     },
     {
       "id": "AL013",
@@ -193479,7 +193836,8 @@
       "resourceId": "M0040",
       "timestamp": "2026-11-13T10:36:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL014",
@@ -193490,7 +193848,8 @@
       "resourceId": "M0059",
       "timestamp": "2026-11-14T11:49:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL015",
@@ -193501,7 +193860,8 @@
       "resourceId": "M0039",
       "timestamp": "2026-11-15T12:02:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL016",
@@ -193512,7 +193872,8 @@
       "resourceId": "M0034",
       "timestamp": "2026-11-16T13:15:00",
       "result": "Failed",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL017",
@@ -193523,7 +193884,8 @@
       "resourceId": "M0059",
       "timestamp": "2026-11-17T14:28:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL018",
@@ -193534,7 +193896,8 @@
       "resourceId": "M0059",
       "timestamp": "2026-11-18T15:41:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL019",
@@ -193545,7 +193908,8 @@
       "resourceId": "M0024",
       "timestamp": "2026-11-19T16:54:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL020",
@@ -193556,7 +193920,8 @@
       "resourceId": "M0063",
       "timestamp": "2026-11-20T17:07:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     },
     {
       "id": "AL021",
@@ -193567,7 +193932,8 @@
       "resourceId": "M0041",
       "timestamp": "2026-11-21T08:20:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL022",
@@ -193578,7 +193944,8 @@
       "resourceId": "M0003",
       "timestamp": "2026-11-22T09:33:00",
       "result": "Failed",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL023",
@@ -193589,7 +193956,8 @@
       "resourceId": "M0040",
       "timestamp": "2026-11-23T10:46:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL024",
@@ -193600,7 +193968,8 @@
       "resourceId": "M0002",
       "timestamp": "2026-11-24T11:59:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     },
     {
       "id": "AL025",
@@ -193611,7 +193980,8 @@
       "resourceId": "M0022",
       "timestamp": "2026-11-25T12:12:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL026",
@@ -193622,7 +193992,8 @@
       "resourceId": "M0037",
       "timestamp": "2026-11-01T13:25:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL027",
@@ -193633,7 +194004,8 @@
       "resourceId": "M0025",
       "timestamp": "2026-11-02T14:38:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL028",
@@ -193644,7 +194016,8 @@
       "resourceId": "M0029",
       "timestamp": "2026-11-03T15:51:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     },
     {
       "id": "AL029",
@@ -193655,7 +194028,8 @@
       "resourceId": "M0057",
       "timestamp": "2026-11-04T16:04:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL030",
@@ -193666,7 +194040,8 @@
       "resourceId": "M0037",
       "timestamp": "2026-11-05T17:17:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL031",
@@ -193677,7 +194052,8 @@
       "resourceId": "M0014",
       "timestamp": "2026-11-06T08:30:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL032",
@@ -193688,7 +194064,8 @@
       "resourceId": "M0042",
       "timestamp": "2026-11-07T09:43:00",
       "result": "Failed",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     },
     {
       "id": "AL033",
@@ -193699,7 +194076,8 @@
       "resourceId": "M0059",
       "timestamp": "2026-11-08T10:56:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL034",
@@ -193710,7 +194088,8 @@
       "resourceId": "M0025",
       "timestamp": "2026-11-09T11:09:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL035",
@@ -193721,7 +194100,8 @@
       "resourceId": "M0044",
       "timestamp": "2026-11-10T12:22:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL036",
@@ -193732,7 +194112,8 @@
       "resourceId": "M0008",
       "timestamp": "2026-11-11T13:35:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Enterprise Admin"
     },
     {
       "id": "AL037",
@@ -193743,7 +194124,8 @@
       "resourceId": "M0025",
       "timestamp": "2026-11-12T14:48:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore North Admin"
     },
     {
       "id": "AL038",
@@ -193754,7 +194136,8 @@
       "resourceId": "M0014",
       "timestamp": "2026-11-13T15:01:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Mangalore South Admin"
     },
     {
       "id": "AL039",
@@ -193765,7 +194148,8 @@
       "resourceId": "M0004",
       "timestamp": "2026-11-14T16:14:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Udupi Central Admin"
     },
     {
       "id": "AL040",
@@ -193776,7 +194160,8 @@
       "resourceId": "M0058",
       "timestamp": "2026-11-15T17:27:00",
       "result": "Success",
-      "details": "Demo audit event for prototype activity tracking."
+      "details": "Demo audit event for prototype activity tracking.",
+      "actorName": "Puttur Rural Admin"
     }
   ],
   "settings": [
@@ -193828,7 +194213,300 @@
       "currency": "INR",
       "dateFormat": "DD-MM-YYYY",
       "defaultTariff": "Domestic",
-      "policyVersion": "1.0"
+      "policyVersion": "1.0",
+      "dataRetentionMonths": 24,
+      "autoLogoutMinutes": 30,
+      "auditRetentionMonths": 12,
+      "emailNotifications": true,
+      "smsNotifications": false
+    }
+  ],
+  "enterpriseZoneConsumption": [
+    {
+      "id": "Z001",
+      "zoneId": "Z001",
+      "name": "Mangalore North",
+      "averageMonthlyConsumption": 4341.31,
+      "monthly": [
+        {
+          "label": "December 2025",
+          "units": 4471.15,
+          "amount": 37438
+        },
+        {
+          "label": "January 2026",
+          "units": 4492.69,
+          "amount": 37537
+        },
+        {
+          "label": "February 2026",
+          "units": 4026.93,
+          "amount": 33634
+        },
+        {
+          "label": "March 2026",
+          "units": 4351.89,
+          "amount": 36555
+        },
+        {
+          "label": "April 2026",
+          "units": 4377.03,
+          "amount": 36691
+        },
+        {
+          "label": "May 2026",
+          "units": 4547.53,
+          "amount": 37995
+        },
+        {
+          "label": "June 2026",
+          "units": 4251.75,
+          "amount": 35500
+        },
+        {
+          "label": "July 2026",
+          "units": 4528.26,
+          "amount": 37924
+        },
+        {
+          "label": "August 2026",
+          "units": 4499.29,
+          "amount": 37611
+        },
+        {
+          "label": "September 2026",
+          "units": 4351.16,
+          "amount": 36376
+        },
+        {
+          "label": "October 2026",
+          "units": 4481.64,
+          "amount": 37530
+        },
+        {
+          "label": "November 2026",
+          "units": 3716.4,
+          "amount": 31211
+        }
+      ]
+    },
+    {
+      "id": "Z002",
+      "zoneId": "Z002",
+      "name": "Mangalore South",
+      "averageMonthlyConsumption": 4317.97,
+      "monthly": [
+        {
+          "label": "December 2025",
+          "units": 4452.09,
+          "amount": 37296
+        },
+        {
+          "label": "January 2026",
+          "units": 4465.99,
+          "amount": 37263
+        },
+        {
+          "label": "February 2026",
+          "units": 4029.94,
+          "amount": 33720
+        },
+        {
+          "label": "March 2026",
+          "units": 4473.08,
+          "amount": 37262
+        },
+        {
+          "label": "April 2026",
+          "units": 4269.48,
+          "amount": 35653
+        },
+        {
+          "label": "May 2026",
+          "units": 4476.89,
+          "amount": 37429
+        },
+        {
+          "label": "June 2026",
+          "units": 4304.85,
+          "amount": 35890
+        },
+        {
+          "label": "July 2026",
+          "units": 4462.07,
+          "amount": 37399
+        },
+        {
+          "label": "August 2026",
+          "units": 4471.35,
+          "amount": 37358
+        },
+        {
+          "label": "September 2026",
+          "units": 4274.7,
+          "amount": 35638
+        },
+        {
+          "label": "October 2026",
+          "units": 4431.46,
+          "amount": 36980
+        },
+        {
+          "label": "November 2026",
+          "units": 3703.74,
+          "amount": 31055
+        }
+      ]
+    },
+    {
+      "id": "Z003",
+      "zoneId": "Z003",
+      "name": "Udupi Central",
+      "averageMonthlyConsumption": 4355.95,
+      "monthly": [
+        {
+          "label": "December 2025",
+          "units": 4572.35,
+          "amount": 36954
+        },
+        {
+          "label": "January 2026",
+          "units": 4445.66,
+          "amount": 35920
+        },
+        {
+          "label": "February 2026",
+          "units": 3999.19,
+          "amount": 32160
+        },
+        {
+          "label": "March 2026",
+          "units": 4529.33,
+          "amount": 36445
+        },
+        {
+          "label": "April 2026",
+          "units": 4343.12,
+          "amount": 35121
+        },
+        {
+          "label": "May 2026",
+          "units": 4484.05,
+          "amount": 36205
+        },
+        {
+          "label": "June 2026",
+          "units": 4372.14,
+          "amount": 35413
+        },
+        {
+          "label": "July 2026",
+          "units": 4450.76,
+          "amount": 35992
+        },
+        {
+          "label": "August 2026",
+          "units": 4423.09,
+          "amount": 35726
+        },
+        {
+          "label": "September 2026",
+          "units": 4354.06,
+          "amount": 35264
+        },
+        {
+          "label": "October 2026",
+          "units": 4545.14,
+          "amount": 36634
+        },
+        {
+          "label": "November 2026",
+          "units": 3752.57,
+          "amount": 30299
+        }
+      ]
+    },
+    {
+      "id": "Z004",
+      "zoneId": "Z004",
+      "name": "Puttur Rural",
+      "averageMonthlyConsumption": 4333.61,
+      "monthly": [
+        {
+          "label": "December 2025",
+          "units": 4445.77,
+          "amount": 35380
+        },
+        {
+          "label": "January 2026",
+          "units": 4466.09,
+          "amount": 35476
+        },
+        {
+          "label": "February 2026",
+          "units": 4004.04,
+          "amount": 31812
+        },
+        {
+          "label": "March 2026",
+          "units": 4492.88,
+          "amount": 35618
+        },
+        {
+          "label": "April 2026",
+          "units": 4343.44,
+          "amount": 34430
+        },
+        {
+          "label": "May 2026",
+          "units": 4504.6,
+          "amount": 35725
+        },
+        {
+          "label": "June 2026",
+          "units": 4338.09,
+          "amount": 34404
+        },
+        {
+          "label": "July 2026",
+          "units": 4439.91,
+          "amount": 35155
+        },
+        {
+          "label": "August 2026",
+          "units": 4460.7,
+          "amount": 35399
+        },
+        {
+          "label": "September 2026",
+          "units": 4319.83,
+          "amount": 34377
+        },
+        {
+          "label": "October 2026",
+          "units": 4454.78,
+          "amount": 35271
+        },
+        {
+          "label": "November 2026",
+          "units": 3733.16,
+          "amount": 29691
+        }
+      ]
+    }
+  ],
+  "enterpriseUserStatistics": [
+    {
+      "id": "2025",
+      "year": "2025",
+      "active": 53,
+      "inactive": 0
+    },
+    {
+      "id": "2026",
+      "year": "2026",
+      "active": 50,
+      "inactive": 3
     }
   ]
 }
