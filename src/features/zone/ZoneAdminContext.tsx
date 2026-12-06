@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { getZones } from "./services/zoneService";
 import type { Zone } from "./types/zone";
 
+/* eslint-disable react-refresh/only-export-components */
+
 interface ZoneAdminContextValue {
   zones: Zone[];
   zoneId: string;
@@ -23,7 +25,7 @@ export function ZoneAdminProvider({ children }: { children: ReactNode }) {
         setZoneIdState(data[0].id);
       }
     }).catch(() => setZones([]));
-  }, []);
+  }, [zoneId]);
 
   const setZoneId = (nextZoneId: string) => {
     localStorage.setItem("mdms.zoneId", nextZoneId);

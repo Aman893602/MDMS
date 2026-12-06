@@ -364,3 +364,251 @@
     padding: 16px;
   }
 }
+
+/* =========================================
+   NOTIFICATION PREFERENCES - ENHANCED UI
+========================================= */
+
+.notification-preferences-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 26px;
+  margin-bottom: 26px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.preferences-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.preferences-heading h2 {
+  margin: 0;
+  color: #172b3a;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.preferences-heading p {
+  margin: 7px 0 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.preferences-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f7f1;
+  color: #087f5b;
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+/* Preference rows */
+
+.preference-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.preference-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e5eaf0;
+  border-radius: 13px;
+  background: #fbfdff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.preference-option:hover {
+  border-color: #9bd8c2;
+  box-shadow: 0 4px 12px rgba(8, 127, 91, 0.06);
+}
+
+.preference-option-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.email-preference-icon {
+  background: #e8f1ff;
+  color: #2563eb;
+}
+
+.sms-preference-icon {
+  background: #e6f8ed;
+  color: #159447;
+}
+
+.preference-option-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.preference-option-details h3 {
+  margin: 0 0 6px;
+  color: #263746;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.preference-option-details p {
+  margin: 0;
+  color: #788797;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Modern toggle switch */
+
+.preference-toggle {
+  position: relative;
+  display: inline-flex;
+  width: 48px;
+  height: 27px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.preference-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.preference-toggle-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  background: #cbd5e1;
+  transition: background 0.25s ease;
+}
+
+.preference-toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  top: 3px;
+  left: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s ease;
+}
+
+.preference-toggle input:checked + .preference-toggle-slider {
+  background: #0c9b68;
+}
+
+.preference-toggle input:checked + .preference-toggle-slider::before {
+  transform: translateX(21px);
+}
+
+.preference-toggle input:focus-visible + .preference-toggle-slider {
+  outline: 3px solid rgba(37, 99, 235, 0.2);
+  outline-offset: 3px;
+}
+
+/* Save section */
+
+.preferences-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 19px;
+  border-top: 1px solid #edf0f3;
+}
+
+.save-preferences-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 155px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #087f5b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.save-preferences-button:hover:not(:disabled) {
+  background: #066849;
+  transform: translateY(-1px);
+}
+
+.save-preferences-button:disabled {
+  background: #aab8b2;
+  cursor: not-allowed;
+}
+
+.preferences-success {
+  margin: 0;
+  color: #16834a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.preferences-error {
+  margin: 0;
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.preferences-loading {
+  padding: 22px;
+  text-align: center;
+  color: #718096;
+  font-size: 13px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1050px) {
+  .preference-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .notification-preferences-card {
+    padding: 17px;
+  }
+
+  .preference-option {
+    padding: 15px;
+    gap: 10px;
+  }
+
+  .preferences-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .save-preferences-button {
+    width: 100%;
+  }
+}

@@ -1,4 +1,3 @@
-
 export interface DashboardUser {
   id: string;
   name: string;
@@ -15,13 +14,16 @@ export interface DashboardMeter {
   id: string;
   meterNumber: string;
   userId: string;
-  lastSynced: string;
+  lastSynced?: string;
+  lastReadingDate?: string;
+  lastReading?: number;
   status?: string;
 }
 
 export interface DashboardBill {
   id: string;
   userId: string;
+  meterId: string;
   month: string;
   amount: number;
   dueDate: string;
@@ -39,6 +41,16 @@ export interface DashboardPayment {
 
 export interface ChartPoint {
   label: string;
+  units: number;
+}
+
+export interface DailyReading {
+  id: string;
+  userId: string;
+  meterId: string;
+  billId: string;
+  date: string;
+  reading: number;
   units: number;
 }
 

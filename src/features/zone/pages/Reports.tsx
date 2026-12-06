@@ -20,7 +20,6 @@ function Reports() {
   const [generated, setGenerated] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
     Promise.all([getZoneConsumption(zoneId), getMetersByZone(zoneId)])
       .then(([readingResult, meterResult]) => { setReadings(readingResult.data); setMeters(meterResult.data); })
       .catch(() => setError("Could not load report data. Start JSON Server with npm run server."))

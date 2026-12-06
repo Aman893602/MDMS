@@ -13,7 +13,6 @@ function Alerts() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setLoading(true);
     getAlertsByZone(zoneId).then(({ data }) => setAlerts(data)).catch(() => setError("Could not load zone alerts. Check that JSON Server is running.")).finally(() => setLoading(false));
   }, [zoneId]);
 

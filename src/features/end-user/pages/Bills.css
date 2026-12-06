@@ -523,3 +523,114 @@
     flex-direction: column;
   }
 }
+
+/* Phase 2 - Bill Search */
+
+.bill-search-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.bill-search-form input {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 1px solid #dce3e8;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+}
+
+.bill-search-form input:focus {
+  border-color: #4bb7c1;
+}
+
+.bill-search-form button,
+.bill-sort-controls button,
+.bill-sort-controls select {
+  padding: 10px 14px;
+  border: 1px solid #dce3e8;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.bill-search-form button:first-of-type {
+  background: #0d514e;
+  color: #ffffff;
+  border-color: #0d514e;
+}
+
+.bill-sort-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+
+.bill-sort-controls label {
+  color: #45566b;
+  font-size: 13px;
+}
+
+.bill-search-form button:disabled,
+.bill-sort-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Sort controls - Light theme */
+
+.bill-sort-controls button {
+  background: #ffffff;
+  color: #34515b;
+  border: 1px solid #dce3e8;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.bill-sort-controls button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* Sort controls - Dark theme */
+
+[data-theme="dark"] .bills-page .bill-sort-controls button {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+[data-theme="dark"] .bills-page .bill-sort-controls button:hover:not(:disabled) {
+  background: #334155;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .bills-page .bill-sort-controls button:focus-visible {
+  outline: 2px solid #4bb7c1;
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .bills-page .bill-sort-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .bill-search-form {
+    align-items: stretch;
+  }
+
+  .bill-search-form input {
+    flex-basis: 100%;
+  }
+
+  .bill-sort-controls {
+    justify-content: flex-start;
+  }
+}

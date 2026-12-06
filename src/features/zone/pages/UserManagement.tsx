@@ -18,7 +18,6 @@ function UserManagement() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setLoading(true);
     Promise.all([getCustomersByZone(zoneId), getMetersByZone(zoneId)])
       .then(([userResult, meterResult]) => { setUsers(userResult.data); setMeters(meterResult.data); })
       .catch(() => setError("Could not load customer records. Check that JSON Server is running."))

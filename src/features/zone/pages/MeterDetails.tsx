@@ -14,11 +14,11 @@ function MeterDetails() {
   const [meter, setMeter] = useState<Meter | null>(null);
   const [owner, setOwner] = useState<User | null>(null);
   const [readings, setReadings] = useState<MeterReading[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(Boolean(meterId));
+  const [error, setError] = useState(meterId ? "" : "Meter ID is missing.");
 
   useEffect(() => {
-    if (!meterId) { setError("Meter ID is missing."); setLoading(false); return; }
+    if (!meterId) return;
     Promise.all([getMeterById(meterId), getMeterReadings(meterId)])
       .then(async ([meterResult, readingsResult]) => {
         if (meterResult.data.zoneId !== zoneId) throw new Error("This meter belongs to a different zone.");

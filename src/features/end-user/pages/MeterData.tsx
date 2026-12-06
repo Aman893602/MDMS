@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   CartesianGrid,
@@ -9,12 +10,12 @@ import {
   YAxis,
 } from "recharts";
 
+import { useAuth } from "../../auth/context/AuthContext";
 import { getUserDailyConsumption } from "../services/consumptionService";
 import type { DailyData } from "../types/consumption";
 
 import "./MeterData.css";
 
-const USER_ID = "C001";
 const RECORDS_PER_PAGE = 10;
 
 const formatDate = (date: string) =>
@@ -25,6 +26,10 @@ const formatDate = (date: string) =>
   });
 
 const MeterData = () => {
+  // Get the currently logged-in customer
+  const { user } = useAuth();
+  const userId = user?.id;
+
   const [readings, setReadings] = useState<DailyData[]>([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -32,24 +37,47 @@ const MeterData = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Fetch readings for the logged-in customer
   useEffect(() => {
+    let isMounted = true;
+
     const fetchReadings = async () => {
+      if (!userId) {
+        setReadings([]);
+        setError("Unable to identify the logged-in customer.");
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
         setError("");
 
-        const data = await getUserDailyConsumption(USER_ID);
-        setReadings(data);
+        const data = await getUserDailyConsumption(userId);
+
+        if (isMounted) {
+          setReadings(data);
+        }
       } catch (err) {
         console.error("Failed to fetch meter readings:", err);
-        setError("Unable to load meter readings. Please try again.");
+
+        if (isMounted) {
+          setReadings([]);
+          setError("Unable to load meter readings. Please try again.");
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchReadings();
-  }, []);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [userId]);
 
   // Filter readings and display latest records first
   const filteredReadings = useMemo(() => {
@@ -60,35 +88,35 @@ const MeterData = () => {
 
         return afterStart && beforeEnd;
       })
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
   }, [readings, startDate, endDate]);
-
-  // Reset pagination whenever date filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [startDate, endDate]);
 
   // Summary calculations use all filtered records
   const summary = useMemo(() => {
     const totalUnits = filteredReadings.reduce(
       (total, item) => total + Number(item.units || 0),
-      0,
+      0
     );
 
     const totalCost = filteredReadings.reduce(
       (total, item) => total + Number(item.cost || 0),
-      0,
+      0
     );
 
     const highestUsage = filteredReadings.reduce(
       (highest, item) => Math.max(highest, Number(item.units || 0)),
-      0,
+      0
     );
 
     return {
       totalUnits,
       averageUnits:
-        filteredReadings.length > 0 ? totalUnits / filteredReadings.length : 0,
+        filteredReadings.length > 0
+          ? totalUnits / filteredReadings.length
+          : 0,
       highestUsage,
       totalCost,
       totalDays: filteredReadings.length,
@@ -100,30 +128,36 @@ const MeterData = () => {
     () =>
       filteredReadings.map((item) => ({
         date: item.date,
-        label: new Date(`${item.date}T00:00:00`).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-        }),
+        label: new Date(`${item.date}T00:00:00`).toLocaleDateString(
+          "en-IN",
+          {
+            day: "2-digit",
+            month: "short",
+          }
+        ),
         units: Number(item.units || 0),
       })),
-    [filteredReadings],
+    [filteredReadings]
   );
 
   // Pagination calculations
-  const totalPages = Math.ceil(filteredReadings.length / RECORDS_PER_PAGE);
+  const totalPages = Math.ceil(
+    filteredReadings.length / RECORDS_PER_PAGE
+  );
 
   const startIndex = (currentPage - 1) * RECORDS_PER_PAGE;
 
   const paginatedReadings = filteredReadings.slice(
     startIndex,
-    startIndex + RECORDS_PER_PAGE,
+    startIndex + RECORDS_PER_PAGE
   );
 
-  const firstRecord = filteredReadings.length > 0 ? startIndex + 1 : 0;
+  const firstRecord =
+    filteredReadings.length > 0 ? startIndex + 1 : 0;
 
   const lastRecord = Math.min(
     startIndex + RECORDS_PER_PAGE,
-    filteredReadings.length,
+    filteredReadings.length
   );
 
   // Show a compact range of page numbers
@@ -143,6 +177,7 @@ const MeterData = () => {
   const clearFilters = () => {
     setStartDate("");
     setEndDate("");
+    setCurrentPage(1);
   };
 
   const goToPage = (page: number) => {
@@ -164,7 +199,9 @@ const MeterData = () => {
       <div className="meter-page-header">
         <div>
           <h1>Meter Data</h1>
-          <p>Monitor your electricity consumption and meter readings.</p>
+          <p>
+            Monitor your electricity consumption and meter readings.
+          </p>
         </div>
       </div>
 
@@ -217,7 +254,10 @@ const MeterData = () => {
               type="date"
               value={startDate}
               max={endDate || undefined}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(e) => {
+                setStartDate(e.target.value);
+                setCurrentPage(1);
+              }}
             />
           </label>
 
@@ -227,7 +267,10 @@ const MeterData = () => {
               type="date"
               value={endDate}
               min={startDate || undefined}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={(e) => {
+                setEndDate(e.target.value);
+                setCurrentPage(1);
+              }}
             />
           </label>
 
@@ -257,7 +300,10 @@ const MeterData = () => {
                 data={chartData}
                 margin={{ top: 15, right: 20, left: 5, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                />
 
                 <XAxis
                   dataKey="label"
@@ -407,7 +453,9 @@ const MeterData = () => {
                   className={`meter-page-button ${
                     currentPage === page ? "active" : ""
                   }`}
-                  aria-current={currentPage === page ? "page" : undefined}
+                  aria-current={
+                    currentPage === page ? "page" : undefined
+                  }
                   onClick={() => goToPage(page)}
                 >
                   {page}
@@ -416,7 +464,8 @@ const MeterData = () => {
 
               {pageNumbers[pageNumbers.length - 1] < totalPages && (
                 <>
-                  {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && (
+                  {pageNumbers[pageNumbers.length - 1] <
+                    totalPages - 1 && (
                     <span className="meter-page-dots">...</span>
                   )}
 

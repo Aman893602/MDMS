@@ -13,8 +13,6 @@ function Settings() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    setLoading(true);
-    setSettings({ ...defaults, zoneId });
     getZoneSettings(zoneId).then(({ data }) => { if (data[0]) setSettings(data[0]); }).catch(() => setError("Could not load zone settings. Start JSON Server with npm run server.")).finally(() => setLoading(false));
   }, [zoneId]);
 
