@@ -5,7 +5,7 @@ import { getMeterById, getMeterReadings } from "../services/meterService";
 import { getUserById } from "../services/userService";
 import type { Meter, MeterReading } from "../types/meter";
 import type { User } from "../types/user";
-import { useZoneAdmin } from "../ZoneAdminContext";
+import { useZoneAdmin } from "../useZoneAdmin";
 
 function MeterDetails() {
   const { meterId = "" } = useParams();
@@ -18,7 +18,7 @@ function MeterDetails() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!meterId) { setError("Meter ID is missing."); setLoading(false); return; }
+    if (!meterId) return;
     Promise.all([getMeterById(meterId), getMeterReadings(meterId)])
       .then(async ([meterResult, readingsResult]) => {
         if (meterResult.data.zoneId !== zoneId) throw new Error("This meter belongs to a different zone.");
@@ -33,6 +33,7 @@ function MeterDetails() {
 
   const chartData = useMemo(() => readings.slice(-14).map((item) => ({ ...item, label: new Date(`${item.date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) })), [readings]);
 
+  if (!meterId) return <div className="notice notice-error" role="alert">Meter ID is missing.<button className="text-button" onClick={() => navigate("/zone/meters")}>Back to meters</button></div>;
   if (loading) return <div className="loading-card">Loading meter details…</div>;
   if (error) return <div className="notice notice-error" role="alert">{error}<button className="text-button" onClick={() => navigate("/zone/meters")}>Back to meters</button></div>;
   if (!meter) return <div className="loading-card">Meter not found.</div>;

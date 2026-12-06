@@ -693,7 +693,7 @@
       "userId": "C001",
       "ownerId": "C001",
       "zoneId": "Z001",
-      "status": "Active",
+      "status": "Inactive",
       "installedDate": "2023-02-06",
       "tariffCategory": "Commercial",
       "lastReading": 12429.61,
@@ -1694,6 +1694,20 @@
       "ownerName": "Ishaan Shetty",
       "zoneName": "Puttur Rural",
       "address": "57 Main Road, Puttur"
+    },
+    {
+      "id": "l1Wu2PijsXI",
+      "meterNumber": "meter 001",
+      "userId": "C007",
+      "ownerId": "C007",
+      "customerId": "C007",
+      "ownerName": "Rohan Naik",
+      "address": "sunkadakatte",
+      "zoneId": "Z001",
+      "status": "Active",
+      "lastReading": 0,
+      "installedDate": "2026-12-16",
+      "tariffCategory": "Commercial"
     }
   ],
   "bills": [
@@ -194508,5 +194522,6 @@
       "active": 50,
       "inactive": 3
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
