@@ -80,3 +80,121 @@ The existing end-user and zone modules were contributed by teammates. Some of th
 ## Git workflow
 
 Work on `feature/enterprise`, review `git diff`, commit the changes, and open a PR to `main`. A teammate should review the PR before merging. Do not commit `node_modules` or `dist`.
+
+
+## Forgot Password & Reset Password Module
+
+### Overview
+Implemented a complete Forgot Password and Reset Password functionality for the MDMS application using **React, Node.js, Express.js, Nodemailer, and Ethereal Email**.
+
+This module allows users to securely request a password reset through their registered email address and update their password using a time-limited reset link.
+
+### Features
+
+- **Forgot Password:** Users can request a password reset by entering their registered email address.
+- **Email Integration:** Password reset emails are sent using Nodemailer with Ethereal SMTP for testing.
+- **Secure Token Generation:** Generates a cryptographically secure random reset token using Node.js `crypto`.
+- **Token Hashing:** Stores only the SHA-256 hash of the reset token in the database instead of storing the original token.
+- **Token Expiration:** Reset links are valid for 30 minutes.
+- **One-Time Usage:** Reset tokens can only be used once.
+- **Password Validation:** Validates the new password on the backend before updating it.
+- **Password Update:** Updates the user's password through the authentication API.
+- **Generic Response:** Does not reveal whether an email address is registered in the system.
+
+### Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React + TypeScript | Frontend interface |
+| Node.js | Backend runtime |
+| Express.js | Authentication REST APIs |
+| Nodemailer | Email sending |
+| Ethereal Email | SMTP email testing |
+| JSON Server | User and reset-token storage |
+| Node.js Crypto | Secure token generation and SHA-256 hashing |
+| dotenv | Environment variable management |
+
+### Application Workflow
+
+1. User navigates to the Forgot Password page.
+2. User enters their registered email address.
+3. React sends a POST request to the Express authentication server.
+4. The backend verifies the email address against the users database.
+5. A secure random reset token is generated.
+6. The SHA-256 hash of the token, user ID, expiration time, and usage status are stored in JSON Server.
+7. Nodemailer sends an email containing the password reset link.
+8. User opens the reset link and enters a new password.
+9. The backend hashes the received token and validates its existence, expiration, and usage status.
+10. If valid, the user's password is updated and the reset token is marked as used.
+11. User is redirected to the Login page.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/forgot-password` | Generates a reset token and sends a password reset email |
+| POST | `/api/auth/reset-password` | Validates the reset token and updates the password |
+| GET | `/test-email` | Sends a test email to verify SMTP configuration |
+
+### Backend Configuration
+
+The authentication server uses environment variables stored in the root `.env` file.
+
+```env
+AUTH_PORT=4000
+
+SMTP_HOST=smtp.ethereal.email
+SMTP_PORT=587
+SMTP_USER=your_ethereal_email
+SMTP_PASS=your_ethereal_password
+SMTP_FROM="MDMS Support <your_ethereal_email>"
+
+FRONTEND_URL=http://localhost:5173
+```
+
+**Note:** Never commit the `.env` file or expose SMTP credentials in the frontend or public repository.
+
+### Project Setup
+
+Install the required backend dependencies:
+
+```bash
+npm install express nodemailer cors dotenv
+```
+
+Start the authentication server:
+
+```bash
+npm run auth-server
+```
+
+Start the JSON Server:
+
+```bash
+npm run server
+```
+
+Start the React development server:
+
+```bash
+npm run dev
+```
+
+### Testing Email Integration
+
+To verify the email configuration, open:
+
+```text
+http://localhost:4000/test-email
+```
+
+Ethereal Email allows developers to inspect test emails without delivering them to real email inboxes.
+
+### Security Considerations
+
+- Reset tokens are generated using cryptographically secure random bytes.
+- Only SHA-256 token hashes are stored in the database.
+- Reset links expire after 30 minutes.
+- Reset tokens cannot be reused after successful password reset.
+- SMTP credentials are maintained in environment variables.
+- The current training implementation stores passwords in the existing demo database format. Production deployment requires secure password hashing using bcrypt or Argon2, along with additional security controls.
