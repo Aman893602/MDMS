@@ -1,15 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getZones } from "./services/zoneService";
 import type { Zone } from "./types/zone";
-
-interface ZoneAdminContextValue {
-  zones: Zone[];
-  zoneId: string;
-  zoneName: string;
-  setZoneId: (zoneId: string) => void;
-}
-
-const ZoneAdminContext = createContext<ZoneAdminContextValue | null>(null);
+import { ZoneAdminContext } from "./zone-admin-context";
 
 export function ZoneAdminProvider({ children }: { children: ReactNode }) {
   const [zones, setZones] = useState<Zone[]>([]);
@@ -23,7 +15,7 @@ export function ZoneAdminProvider({ children }: { children: ReactNode }) {
         setZoneIdState(data[0].id);
       }
     }).catch(() => setZones([]));
-  }, []);
+  }, [zoneId]);
 
   const setZoneId = (nextZoneId: string) => {
     localStorage.setItem("mdms.zoneId", nextZoneId);
@@ -38,10 +30,4 @@ export function ZoneAdminProvider({ children }: { children: ReactNode }) {
   }), [zones, zoneId]);
 
   return <ZoneAdminContext.Provider value={value}>{children}</ZoneAdminContext.Provider>;
-}
-
-export function useZoneAdmin() {
-  const context = useContext(ZoneAdminContext);
-  if (!context) throw new Error("useZoneAdmin must be used inside ZoneAdminProvider.");
-  return context;
 }

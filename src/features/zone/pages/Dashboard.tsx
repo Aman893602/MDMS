@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getMetersByZone } from "../services/meterService";
+import { getHourlyReadingsByZone, getMetersByZone, type ZoneHourlyReading } from "../services/meterService";
 import { getOpenAlertsByZone } from "../services/alertService";
 import { getZoneConsumption } from "../services/reportService";
 import ZoneStatCard from "../components/ZoneStatCard";
 import ZoneConsumptionChart from "../components/ZoneConsumptionChart";
 import type { Meter, MeterReading } from "../types/meter";
 import type { Alert } from "../types/alert";
-import { useZoneAdmin } from "../ZoneAdminContext";
+import { useZoneAdmin } from "../useZoneAdmin";
+import { aggregateDay, aggregateMonth, aggregateWeek, aggregateYear } from "../utils/aggregation";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -15,7 +16,8 @@ function Dashboard() {
   const [meters, setMeters] = useState<Meter[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [readings, setReadings] = useState<MeterReading[]>([]);
-  const [range, setRange] = useState<"Week" | "Month">("Week");
+  const [hourlyReadings, setHourlyReadings] = useState<ZoneHourlyReading[]>([]);
+  const [range, setRange] = useState<"Day" | "Week" | "Month" | "Year">("Week");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -24,11 +26,13 @@ function Dashboard() {
       getMetersByZone(zoneId),
       getOpenAlertsByZone(zoneId),
       getZoneConsumption(zoneId),
+      getHourlyReadingsByZone(zoneId),
     ])
-      .then(([meterResult, alertResult, readingResult]) => {
+      .then(([meterResult, alertResult, readingResult, hourlyResult]) => {
         setMeters(meterResult.data);
         setAlerts(alertResult.data);
         setReadings(readingResult.data);
+        setHourlyReadings(hourlyResult.data);
       })
       .catch(() => setError("Could not load zone data. Start JSON Server with npm run server."))
       .finally(() => setLoading(false));
@@ -39,18 +43,11 @@ function Dashboard() {
     ? readings.reduce((sum, item) => sum + item.unitsConsumed, 0) / readings.length
     : 0;
   const chartData = useMemo(() => {
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - (range === "Week" ? 7 : 30));
-    const grouped = new Map<string, number>();
-    readings.forEach((reading) => {
-      if (new Date(`${reading.date}T00:00:00`) >= cutoff) {
-        grouped.set(reading.date, (grouped.get(reading.date) ?? 0) + reading.unitsConsumed);
-      }
-    });
-    return [...grouped.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, units]) => ({ id: date, date, units: Number(units.toFixed(1)) }));
-  }, [readings, range]);
+    if (range === "Day") return aggregateDay(hourlyReadings);
+    if (range === "Month") return aggregateMonth(readings);
+    if (range === "Year") return aggregateYear(readings);
+    return aggregateWeek(readings);
+  }, [hourlyReadings, readings, range]);
 
   return (
     <div className="zone-page">
@@ -73,9 +70,9 @@ function Dashboard() {
 
         <section className="panel chart-panel">
           <div className="panel-heading chart-heading">
-            <div><span className="eyebrow">ENERGY PERFORMANCE</span><h2>Zone consumption</h2><p>Daily usage across all meters in your zone</p></div>
+            <div><span className="eyebrow">ENERGY PERFORMANCE</span><h2>Zone consumption</h2><p>{range === "Day" ? "Hourly usage · 24 hours" : range === "Week" ? "Daily usage · 7 days" : range === "Month" ? "Weekly usage · 5 weeks" : "Monthly usage · 12 months"}</p></div>
             <div className="segmented-control" aria-label="Chart period">
-              {(["Week", "Month"] as const).map((item) => <button key={item} type="button" className={range === item ? "selected" : ""} onClick={() => setRange(item)}>{item}</button>)}
+              {(["Day", "Week", "Month", "Year"] as const).map((item) => <button key={item} type="button" className={range === item ? "selected" : ""} onClick={() => setRange(item)}>{item}</button>)}
             </div>
           </div>
           <ZoneConsumptionChart data={chartData} />
