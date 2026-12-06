@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,14 +12,15 @@ import {
   Tooltip,
 } from "recharts";
 
-import { getDashboardData } from "../services/DashboardService";
+import { useAuth } from "../../auth/context/AuthContext";
+
+import {
+  getDashboardData,
+  type DashboardData,
+} from "../services/DashboardService";
+
 import type {
-  DashboardUser,
-  DashboardZone,
-  DashboardMeter,
-  DashboardBill,
   DashboardPayment,
-  DashboardChartData,
   ChartPoint,
 } from "../types/dashboard";
 
@@ -26,45 +28,59 @@ import "./Dashboard.css";
 
 type Range = "Day" | "Week" | "Month" | "Year";
 
-interface DashboardData {
-  user: DashboardUser;
-  zone: DashboardZone;
-  meter: DashboardMeter | null;
-  bills: DashboardBill[];
-  payments: DashboardPayment[];
-  chart: DashboardChartData;
-}
-
 function Dashboard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const userId = user?.id;
 
   const [data, setData] = useState<DashboardData | null>(null);
   const [range, setRange] = useState<Range>("Month");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const userId = "C001";
-
-  // Load dashboard data
+  // Load dashboard data for the logged-in customer
   useEffect(() => {
+    let isMounted = true;
+
     const loadDashboard = async () => {
+      if (!userId) {
+        setData(null);
+        setError("Unable to identify the logged-in customer.");
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
+        setError("");
 
         const result = await getDashboardData(userId);
-        setData(result);
+
+        if (isMounted) {
+          setData(result);
+        }
       } catch (err) {
         console.error("Dashboard loading failed:", err);
-        setError(
-          "Unable to load dashboard. Check JSON Server and your data."
-        );
+
+        if (isMounted) {
+          setError(
+            "Unable to load dashboard. Check JSON Server and your data."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     loadDashboard();
-  }, []);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [userId]);
 
   if (loading) {
     return (
@@ -95,16 +111,17 @@ function Dashboard() {
   );
 
   // Monthly consumption
-  const monthlyData = data.chart.monthly;
+  const monthlyConsumption = data.chart.monthly.reduce(
+    (total, item) => total + item.units,
+    0
+  );
 
-  const monthlyConsumption =
-    monthlyData.length > 0
-      ? monthlyData[monthlyData.length - 1].units
-      : 0;
+  // Previous month's consumption
+  const yearlyData = data.chart.yearly;
 
   const previousMonthConsumption =
-    monthlyData.length > 1
-      ? monthlyData[monthlyData.length - 2].units
+    yearlyData.length > 1
+      ? yearlyData[yearlyData.length - 2].units
       : 0;
 
   // Consumption percentage change
@@ -116,23 +133,24 @@ function Dashboard() {
       : 0;
 
   // Chart data according to selected range
-  const chartData: ChartPoint[] = data.chart[
-    range === "Day"
-      ? "hourly"
-      : range === "Week"
-        ? "weekly"
-        : range === "Month"
-          ? "monthly"
-          : "yearly"
-  ];
+  const chartData: ChartPoint[] =
+    data.chart[
+      range === "Day"
+        ? "hourly"
+        : range === "Week"
+          ? "weekly"
+          : range === "Month"
+            ? "monthly"
+            : "yearly"
+    ];
 
-  // Latest available hourly consumption
+  // Latest available daily reading
   const latestReading =
-    data.chart.hourly.length > 0
-      ? data.chart.hourly[data.chart.hourly.length - 1].units
+    data.readings.length > 0
+      ? data.readings[data.readings.length - 1].units
       : null;
 
-  // Average weekly usage
+  // Average daily usage over the displayed weekly period
   const averageDailyUsage =
     data.chart.weekly.length > 0
       ? data.chart.weekly.reduce(
@@ -150,8 +168,11 @@ function Dashboard() {
   });
 
   // Last meter synchronization
-  const lastSynced = data.meter?.lastSynced
-    ? new Date(data.meter.lastSynced).toLocaleString("en-IN")
+  const lastSyncedValue =
+    data.meter?.lastSynced || data.meter?.lastReadingDate;
+
+  const lastSynced = lastSyncedValue
+    ? new Date(lastSyncedValue).toLocaleString("en-IN")
     : "Not available";
 
   // Meter status
@@ -165,24 +186,13 @@ function Dashboard() {
       maximumFractionDigits: 2,
     })}`;
 
-  // ==================================================
-  // OFFICIAL PHASE 1 STATCARD CALCULATIONS
-  // ==================================================
-
   // 1. Current Consumption
-  // Uses the latest available hourly chart reading.
-
   const currentConsumption = latestReading;
 
   // 2. This Month's Bill
-  // Uses the current month's generated bill.
-
   const monthlyBill = currentBill;
 
   // 3. Outstanding Balance
-  // Includes Pending and Overdue bills only.
-  // Paid bills are excluded.
-
   const outstandingBalance = data.bills
     .filter(
       (bill) =>
@@ -195,9 +205,6 @@ function Dashboard() {
     );
 
   // 4. Last Payment
-  // dashboardService already sorts successful payments
-  // by paidOn in descending order.
-
   const lastPayment: DashboardPayment | null =
     data.payments.length > 0
       ? data.payments[0]
@@ -229,10 +236,7 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* =========================================
-          OFFICIAL PHASE 1 - FOUR STATCARDS
-      ========================================== */}
-
+      {/* Four Summary Cards */}
       <section className="summary-grid">
 
         {/* Card 1: Current Consumption */}
@@ -254,7 +258,7 @@ function Dashboard() {
               )}
             </strong>
 
-            <p>Latest available hourly reading</p>
+            <p>Latest available daily reading</p>
           </div>
         </article>
 
@@ -339,10 +343,7 @@ function Dashboard() {
 
       </section>
 
-      {/* =========================================
-          ELECTRICITY CONSUMPTION & METER HEALTH
-      ========================================== */}
-
+      {/* Electricity Consumption & Meter Health */}
       <section className="dashboard-middle">
 
         {/* Electricity Consumption Chart */}
@@ -424,7 +425,9 @@ function Dashboard() {
               </ResponsiveContainer>
             ) : (
               <div className="chart-empty">
-                No consumption data available.
+                {range === "Day"
+                  ? "Hourly consumption data is not available."
+                  : "No consumption data available."}
               </div>
             )}
           </div>
@@ -487,10 +490,7 @@ function Dashboard() {
 
       </section>
 
-      {/* =========================================
-          ENERGY INSIGHTS & QUICK ACTIONS
-      ========================================== */}
-
+      {/* Energy Insights & Quick Actions */}
       <section className="dashboard-bottom">
 
         {/* Energy Insights */}
@@ -525,7 +525,7 @@ function Dashboard() {
                   {averageDailyUsage.toFixed(1)} kWh
                 </strong>
 
-                <p>Average weekly usage</p>
+                <p>Average daily usage (last 7 days)</p>
               </div>
             </div>
 
@@ -539,7 +539,7 @@ function Dashboard() {
                     : "Not available"}
                 </strong>
 
-                <p>Latest hourly reading</p>
+                <p>Latest daily reading</p>
               </div>
             </div>
 

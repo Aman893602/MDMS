@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   ResponsiveContainer,
@@ -16,11 +16,21 @@ import {
   CartesianGrid,
 } from "recharts";
 
-import { getUserBills } from "../services/billService";
-import type { Bill } from "../services/billService";
+import { useAuth } from "../../auth/context/AuthContext";
+import {
+  getUserBills,
+  getUserBillsPage,
+} from "../services/billService";
+import type {
+  Bill,
+  PaginatedBills,
+} from "../services/billService";
+
 import "./Bills.css";
 
 type FilterStatus = "All" | "Pending" | "Paid" | "Overdue";
+type SortBy = "dueDate" | "amount";
+type SortOrder = "asc" | "desc";
 
 const STATUS_COLORS: Record<string, string> = {
   Paid: "#16a34a",
@@ -43,25 +53,64 @@ const formatDate = (date: string) =>
 
 function Bills() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const { user } = useAuth();
+  const customerId = user?.id;
+
+  // Complete bill collection for analytics
   const [bills, setBills] = useState<Bill[]>([]);
-  const [filter, setFilter] = useState<FilterStatus>("All");
-  const [currentPage, setCurrentPage] = useState(1);
+
+  // Server-paginated bills for history table
+  const [pageData, setPageData] = useState<PaginatedBills | null>(null);
+
+  const [filter, setFilter] = useState<FilterStatus>(
+    (searchParams.get("status") as FilterStatus) || "All"
+  );
+
+  const [currentPage, setCurrentPage] = useState(
+    Math.max(1, Number(searchParams.get("page")) || 1)
+  );
+
+  const [search, setSearch] = useState(
+    searchParams.get("search") || ""
+  );
+
+  const [searchInput, setSearchInput] = useState(
+    searchParams.get("search") || ""
+  );
+
+  const [sortBy, setSortBy] = useState<SortBy>(
+    (searchParams.get("sortBy") as SortBy) || "dueDate"
+  );
+
+  const [sortOrder, setSortOrder] = useState<SortOrder>(
+    (searchParams.get("sortOrder") as SortOrder) || "desc"
+  );
+
   const [loading, setLoading] = useState(true);
+  const [tableLoading, setTableLoading] = useState(true);
   const [error, setError] = useState("");
 
   const pageSize = 5;
 
-  // Fetch bills from JSON Server
+  // Fetch ALL customer bills for charts and summary cards
   useEffect(() => {
     let isMounted = true;
 
-    const fetchBills = async () => {
+    const fetchAllBills = async () => {
+      if (!customerId) {
+        setBills([]);
+        setError("Unable to identify the logged-in customer.");
+        setLoading(false);
+        return;
+      }
+
       try {
         setLoading(true);
         setError("");
 
-        const data = await getUserBills("C001");
+        const data = await getUserBills(customerId);
 
         const sortedBills = [...data].sort(
           (a, b) =>
@@ -85,32 +134,88 @@ function Bills() {
       }
     };
 
-    fetchBills();
+    fetchAllBills();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [customerId]);
 
-  // Filter bills
-  const filteredBills = useMemo(() => {
-    if (filter === "All") return bills;
+  // Fetch paginated, filtered and sorted bills from API
+  useEffect(() => {
+    let isMounted = true;
 
-    return bills.filter((bill) => bill.status === filter);
-  }, [bills, filter]);
+    const fetchBillsPage = async () => {
+      if (!customerId) return;
 
-  // Pagination
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredBills.length / pageSize)
-  );
+      try {
+        setTableLoading(true);
 
-  const paginatedBills = filteredBills.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+        const result = await getUserBillsPage({
+          userId: customerId,
+          page: currentPage,
+          limit: pageSize,
+          status: filter,
+          search,
+          sortBy,
+          sortOrder,
+        });
 
-  // Summary counts
+        if (isMounted) {
+          setPageData(result);
+        }
+      } catch (err) {
+        console.error("Failed to fetch paginated bills:", err);
+
+        if (isMounted) {
+          setPageData(null);
+          setError("Unable to load bill history. Please try again.");
+        }
+      } finally {
+        if (isMounted) {
+          setTableLoading(false);
+        }
+      }
+    };
+
+    fetchBillsPage();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [
+    customerId,
+    currentPage,
+    filter,
+    search,
+    sortBy,
+    sortOrder,
+  ]);
+
+  // Keep search, filters, sorting and pagination in the URL
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (filter !== "All") params.set("status", filter);
+    if (search) params.set("search", search);
+    if (sortBy !== "dueDate") params.set("sortBy", sortBy);
+    if (sortOrder !== "desc") params.set("sortOrder", sortOrder);
+    if (currentPage > 1) params.set("page", String(currentPage));
+
+    if (params.toString() !== searchParams.toString()) {
+      setSearchParams(params, { replace: true });
+    }
+  }, [
+    filter,
+    search,
+    sortBy,
+    sortOrder,
+    currentPage,
+    searchParams,
+    setSearchParams,
+  ]);
+
+  // Summary counts - based on all customer bills
   const counts = useMemo(
     () => ({
       All: bills.length,
@@ -121,7 +226,7 @@ function Bills() {
     [bills]
   );
 
-  // 1. Bill Status Doughnut Chart Data
+  // Bill Status Doughnut Chart Data
   const statusChartData = useMemo(() => {
     return (["Paid", "Pending", "Overdue"] as const)
       .map((status) => {
@@ -141,7 +246,7 @@ function Bills() {
       .filter((item) => item.count > 0);
   }, [bills]);
 
-  // 2. Monthly Bill Trend Data
+  // Monthly Bill Trend Data
   const monthlyChartData = useMemo(() => {
     const groupedBills = new Map<string, number>();
 
@@ -175,20 +280,18 @@ function Bills() {
     );
   }, [monthlyChartData]);
 
-  // 3. Upcoming Payment Reminder
-  // Only future-due Pending bills are eligible.
+  // Upcoming Payment Reminder
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const todayKey = today.toDateString();
+  const todayTime = today.getTime();
 
   const upcomingBill = useMemo(() => {
     const pendingBills = bills
       .filter((bill) => {
         const dueDate = new Date(`${bill.dueDate}T00:00:00`);
 
-        return (
-          bill.status === "Pending" &&
-          dueDate >= today
-        );
+        return bill.status === "Pending" && dueDate.getTime() >= todayTime;
       })
       .sort(
         (a, b) =>
@@ -197,9 +300,8 @@ function Bills() {
       );
 
     return pendingBills[0] || null;
-  }, [bills, today.toDateString()]);
+  }, [bills, todayKey, todayTime]);
 
-  // Calculate days remaining
   const daysRemaining = upcomingBill
     ? Math.round(
         (
@@ -210,11 +312,51 @@ function Bills() {
       )
     : null;
 
-  // Handle Filter
+  // Search submission
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setCurrentPage(1);
+    setSearch(searchInput.trim());
+  };
+
+  // Clear search
+  const handleClearSearch = () => {
+    setSearchInput("");
+    setSearch("");
+    setCurrentPage(1);
+  };
+
+  // Status filter
   const handleFilter = (status: FilterStatus) => {
     setFilter(status);
     setCurrentPage(1);
   };
+
+  // Sorting
+  const handleSortBy = (value: SortBy) => {
+    setSortBy(value);
+    setCurrentPage(1);
+  };
+
+  const toggleSortOrder = () => {
+    setSortOrder((previous) =>
+      previous === "asc" ? "desc" : "asc"
+    );
+    setCurrentPage(1);
+  };
+
+  // Pagination information returned by JSON Server
+  const totalItems = pageData?.items ?? 0;
+  const totalPages = Math.max(1, pageData?.pages ?? 1);
+  const paginatedBills = pageData?.data ?? [];
+
+  const startItem =
+    totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+
+  const endItem = Math.min(
+    currentPage * pageSize,
+    totalItems
+  );
 
   return (
     <div className="bills-page">
@@ -242,7 +384,7 @@ function Bills() {
 
       {loading ? (
         <div className="bills-message">Loading your bills...</div>
-      ) : error ? (
+      ) : error && bills.length === 0 ? (
         <div className="bills-message error-message">{error}</div>
       ) : (
         <>
@@ -281,7 +423,6 @@ function Bills() {
               {upcomingBill ? (
                 <>
                   <h2>{formatCurrency(upcomingBill.amount)}</h2>
-
                   <p>
                     {upcomingBill.month} · Due{" "}
                     {formatDate(upcomingBill.dueDate)}
@@ -299,10 +440,7 @@ function Bills() {
 
             {upcomingBill && (
               <div className="upcoming-payment-status">
-                <span className="bill-status pending">
-                  Pending
-                </span>
-
+                <span className="bill-status pending">Pending</span>
                 <strong>
                   {daysRemaining === 0
                     ? "Due today"
@@ -314,7 +452,6 @@ function Bills() {
 
           {/* Analytics Charts */}
           <div className="bill-analytics-grid">
-
             {/* Bill Status Doughnut Chart */}
             <section className="bill-chart-card">
               <div className="bill-chart-header">
@@ -323,9 +460,7 @@ function Bills() {
                   <p>Overview of your billing status</p>
                 </div>
 
-                <span className="chart-icon green-chart-icon">
-                  ◉
-                </span>
+                <span className="chart-icon green-chart-icon">◉</span>
               </div>
 
               {statusChartData.length > 0 ? (
@@ -365,7 +500,6 @@ function Bills() {
 
                   <div className="chart-total">
                     <span>Total Billed Amount</span>
-
                     <strong>
                       {formatCurrency(
                         bills.reduce(
@@ -392,9 +526,7 @@ function Bills() {
                   <p>Electricity expenses by billing month</p>
                 </div>
 
-                <span className="chart-icon blue-chart-icon">
-                  ↗
-                </span>
+                <span className="chart-icon blue-chart-icon">↗</span>
               </div>
 
               {monthlyChartData.length > 0 ? (
@@ -510,6 +642,29 @@ function Bills() {
               </div>
             </div>
 
+            {/* Search */}
+            <form className="bill-search-form" onSubmit={handleSearch}>
+              <input
+                type="text"
+                placeholder="Search by Bill ID..."
+                value={searchInput}
+                onChange={(event) =>
+                  setSearchInput(event.target.value)
+                }
+              />
+
+              <button type="submit">Search</button>
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                >
+                  Clear
+                </button>
+              )}
+            </form>
+
             {/* Bill Filters */}
             <div className="bill-filters">
               {(
@@ -528,6 +683,28 @@ function Bills() {
               ))}
             </div>
 
+            {/* Sorting */}
+            <div className="bill-sort-controls">
+              <label htmlFor="bill-sort">Sort by:</label>
+
+              <select
+                id="bill-sort"
+                value={sortBy}
+                onChange={(event) =>
+                  handleSortBy(event.target.value as SortBy)
+                }
+              >
+                <option value="dueDate">Due Date</option>
+                <option value="amount">Amount</option>
+              </select>
+
+              <button type="button" onClick={toggleSortOrder}>
+                {sortOrder === "asc"
+                  ? "Ascending ↑"
+                  : "Descending ↓"}
+              </button>
+            </div>
+
             {/* Bills Table */}
             <div className="table-scroll">
               <table className="bills-table">
@@ -543,7 +720,13 @@ function Bills() {
                 </thead>
 
                 <tbody>
-                  {paginatedBills.length > 0 ? (
+                  {tableLoading ? (
+                    <tr>
+                      <td colSpan={6} className="empty-bills">
+                        Loading bill history...
+                      </td>
+                    </tr>
+                  ) : paginatedBills.length > 0 ? (
                     paginatedBills.map((bill) => (
                       <tr key={bill.id}>
                         <td>
@@ -581,8 +764,7 @@ function Bills() {
                   ) : (
                     <tr>
                       <td colSpan={6} className="empty-bills">
-                        No {filter === "All" ? "" : filter.toLowerCase() + " "}
-                        bills found.
+                        No matching bills found.
                       </td>
                     </tr>
                   )}
@@ -590,26 +772,17 @@ function Bills() {
               </table>
             </div>
 
-            {/* Pagination */}
+            {/* Server-side Pagination */}
             <div className="bills-pagination">
               <span>
-                Showing{" "}
-                {filteredBills.length === 0
-                  ? 0
-                  : (currentPage - 1) * pageSize + 1}{" "}
-                to{" "}
-                {Math.min(
-                  currentPage * pageSize,
-                  filteredBills.length
-                )}{" "}
-                of {filteredBills.length} bills
+                Showing {startItem} to {endItem} of {totalItems} bills
               </span>
 
               <div>
                 <button
-                  disabled={currentPage === 1}
+                  disabled={currentPage <= 1 || tableLoading}
                   onClick={() =>
-                    setCurrentPage((page) => page - 1)
+                    setCurrentPage((page) => Math.max(1, page - 1))
                   }
                 >
                   Previous
@@ -620,9 +793,13 @@ function Bills() {
                 </span>
 
                 <button
-                  disabled={currentPage >= totalPages}
+                  disabled={
+                    currentPage >= totalPages || tableLoading
+                  }
                   onClick={() =>
-                    setCurrentPage((page) => page + 1)
+                    setCurrentPage((page) =>
+                      Math.min(totalPages, page + 1)
+                    )
                   }
                 >
                   Next

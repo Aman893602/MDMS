@@ -14,8 +14,8 @@ function MeterDetails() {
   const [meter, setMeter] = useState<Meter | null>(null);
   const [owner, setOwner] = useState<User | null>(null);
   const [readings, setReadings] = useState<MeterReading[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(Boolean(meterId));
+  const [error, setError] = useState(meterId ? "" : "Meter ID is missing.");
 
   useEffect(() => {
     if (!meterId) return;

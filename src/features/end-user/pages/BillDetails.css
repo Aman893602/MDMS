@@ -232,8 +232,7 @@
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
-  cursor: not-allowed;
-  opacity: 0.65;
+  cursor: pointer;
 }
 
 .download-button {
@@ -242,10 +241,16 @@
   border: 1px solid #087c4a;
 }
 
+.download-button:hover {
+  background: #e7f6ec;
+}
+
 .pay-button {
   background: #087c4a;
   color: white;
   border: 1px solid #087c4a;
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .phase-note {
@@ -322,8 +327,16 @@
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
   body {
     background: white !important;
+    color: #172b45 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .no-print,
@@ -333,13 +346,61 @@
   }
 
   .bill-details-page {
-    padding: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+  }
+
+  .bill-details-heading {
+    margin-bottom: 20px;
+  }
+
+  .bill-details-heading h1 {
+    font-size: 25px;
   }
 
   .bill-overview,
   .daily-readings-card,
   .reading-summary-card {
-    box-shadow: none;
+    box-shadow: none !important;
     break-inside: avoid;
+  }
+
+  .bill-overview {
+    border: 1px solid #cbded2;
+    background: #f5fbf6 !important;
+  }
+
+  .reading-summary {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .reading-summary-card {
+    border: 1px solid #dce5e0;
+  }
+
+  .daily-readings-card {
+    border: 1px solid #dce5e0;
+  }
+
+  .readings-table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .readings-table th,
+  .readings-table td {
+    padding: 9px 7px;
+    font-size: 11px;
+  }
+
+  .readings-table tbody tr:hover {
+    background: transparent;
+  }
+
+  .bill-overview,
+  .daily-readings-card {
+    border-radius: 0;
   }
 }

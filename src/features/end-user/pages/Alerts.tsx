@@ -1,13 +1,23 @@
 
-import { useEffect, useMemo, useState } from "react";
-import { getUserAlerts } from "../services/alertService";
-import type { Alert } from "../types/alerts";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "../../auth/context/AuthContext";
+
+import {
+  getUserNotifications,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+  getNotificationPreferences,
+  updateNotificationPreferences,
+} from "../services/notificationService";
+
+import type {
+  Notification,
+  NotificationPreferences,
+} from "../types/notifications";
+
 import "./Alerts.css";
 
-const USER_ID = "C001";
-
-type StatusFilter = "All" | "Open" | "Resolved";
-type SeverityFilter = "All" | "Critical" | "High" | "Medium" | "Low";
+type ReadFilter = "All" | "Read" | "Unread";
 
 const formatDate = (value: string) =>
   new Date(value).toLocaleString("en-IN", {
@@ -18,194 +28,429 @@ const formatDate = (value: string) =>
     minute: "2-digit",
   });
 
+const getNotificationLabel = (type: string) => {
+  const labels: Record<string, string> = {
+    PaymentReceived: "Payment Received",
+    PaymentReminder: "Payment Reminder",
+    MeterAlert: "Meter Alert",
+    BillGenerated: "Bill Generated",
+  };
+
+  return labels[type] || type;
+};
+
 const Alerts = () => {
-  const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
-  const [severityFilter, setSeverityFilter] =
-    useState<SeverityFilter>("All");
+  const { user } = useAuth();
+  const userId = user?.id;
+
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+
+  const [preferences, setPreferences] =
+    useState<NotificationPreferences | null>(null);
+
+  const [readFilter, setReadFilter] = useState<ReadFilter>("All");
+
   const [loading, setLoading] = useState(true);
+  const [preferencesLoading, setPreferencesLoading] = useState(true);
+
+  const [savingPreferences, setSavingPreferences] = useState(false);
+  const [preferencesDirty, setPreferencesDirty] = useState(false);
+
   const [error, setError] = useState("");
+  const [preferencesError, setPreferencesError] = useState("");
+  const [preferencesSuccess, setPreferencesSuccess] = useState("");
+
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  // Fetch customer notifications
+  const fetchNotifications = useCallback(async () => {
+    if (!userId) {
+      setNotifications([]);
+      setError("Unable to identify the logged-in customer.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getUserNotifications(userId);
+      setNotifications(data);
+    } catch (err) {
+      console.error("Failed to fetch notifications:", err);
+      setError("Unable to load notifications. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, [userId]);
+
+  // Fetch customer notification preferences
+  const fetchPreferences = useCallback(async () => {
+    if (!userId) {
+      setPreferences(null);
+      setPreferencesError(
+        "Unable to identify the logged-in customer."
+      );
+      setPreferencesLoading(false);
+      return;
+    }
+
+    try {
+      setPreferencesLoading(true);
+      setPreferencesError("");
+
+      const data = await getNotificationPreferences(userId);
+
+      setPreferences(data);
+      setPreferencesDirty(false);
+    } catch (err) {
+      console.error("Failed to load notification preferences:", err);
+
+      setPreferencesError(
+        "Unable to load notification preferences. Please try again."
+      );
+    } finally {
+      setPreferencesLoading(false);
+    }
+  }, [userId]);
 
   useEffect(() => {
-    const fetchAlerts = async () => {
-      try {
-        setLoading(true);
-        setError("");
+    // Fetch functions start their state updates asynchronously after network requests.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchNotifications();
+    fetchPreferences();
+  }, [fetchNotifications, fetchPreferences]);
 
-        const data = await getUserAlerts(USER_ID);
-        setAlerts(data);
-      } catch (err) {
-        console.error("Failed to fetch alerts:", err);
-        setError("Unable to load alerts. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAlerts();
-  }, []);
-
+  // Notification summary
   const summary = useMemo(
     () => ({
-      total: alerts.length,
-      open: alerts.filter((alert) => alert.status === "Open").length,
-      resolved: alerts.filter((alert) => alert.status === "Resolved").length,
-      critical: alerts.filter((alert) => alert.severity === "Critical").length,
+      total: notifications.length,
+      unread: notifications.filter((item) => !item.isRead).length,
+      read: notifications.filter((item) => item.isRead).length,
+      payment: notifications.filter(
+        (item) => item.type === "PaymentReminder"
+      ).length,
     }),
-    [alerts]
+    [notifications]
   );
 
-  const filteredAlerts = useMemo(() => {
-    return alerts.filter((alert) => {
-      const matchesStatus =
-        statusFilter === "All" || alert.status === statusFilter;
+  // Apply read/unread filter
+  const filteredNotifications = useMemo(
+    () =>
+      notifications.filter((item) => {
+        if (readFilter === "Read") return item.isRead;
+        if (readFilter === "Unread") return !item.isRead;
+        return true;
+      }),
+    [notifications, readFilter]
+  );
 
-      const matchesSeverity =
-        severityFilter === "All" || alert.severity === severityFilter;
+  // Mark one notification as read
+  const handleMarkAsRead = async (id: string) => {
+    try {
+      setActionLoading(id);
 
-      return matchesStatus && matchesSeverity;
-    });
-  }, [alerts, statusFilter, severityFilter]);
+      const updated = await markNotificationAsRead(id);
+
+      setNotifications((previous) =>
+        previous.map((item) =>
+          item.id === id ? updated : item
+        )
+      );
+    } catch (err) {
+      console.error("Failed to mark notification as read:", err);
+      setError("Unable to update notification. Please try again.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // Mark all notifications as read
+  const handleMarkAllAsRead = async () => {
+    try {
+      setActionLoading("all");
+      setError("");
+
+      await markAllNotificationsAsRead(notifications);
+
+      setNotifications((previous) =>
+        previous.map((item) => ({
+          ...item,
+          isRead: true,
+          status: "Read",
+        }))
+      );
+    } catch (err) {
+      console.error("Failed to mark all notifications as read:", err);
+
+      setError(
+        "Some notifications could not be updated. Please try again."
+      );
+
+      await fetchNotifications();
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // Update Email preference locally
+  const handleEmailToggle = (enabled: boolean) => {
+    setPreferences((previous) =>
+      previous
+        ? { ...previous, emailEnabled: enabled }
+        : previous
+    );
+
+    setPreferencesDirty(true);
+    setPreferencesSuccess("");
+    setPreferencesError("");
+  };
+
+  // Update SMS preference locally
+  const handleSmsToggle = (enabled: boolean) => {
+    setPreferences((previous) =>
+      previous
+        ? { ...previous, smsEnabled: enabled }
+        : previous
+    );
+
+    setPreferencesDirty(true);
+    setPreferencesSuccess("");
+    setPreferencesError("");
+  };
+
+  // Save preferences to JSON Server
+  const handleSavePreferences = async () => {
+    if (!preferences || !preferencesDirty) return;
+
+    try {
+      setSavingPreferences(true);
+      setPreferencesError("");
+      setPreferencesSuccess("");
+
+      const updated = await updateNotificationPreferences(
+        preferences.id,
+        {
+          emailEnabled: preferences.emailEnabled,
+          smsEnabled: preferences.smsEnabled,
+        }
+      );
+
+      setPreferences(updated);
+      setPreferencesDirty(false);
+
+      setPreferencesSuccess(
+        "Notification preferences saved successfully."
+      );
+    } catch (err) {
+      console.error("Failed to save notification preferences:", err);
+
+      setPreferencesError(
+        "Unable to save preferences. Please try again."
+      );
+    } finally {
+      setSavingPreferences(false);
+    }
+  };
 
   if (loading) {
-    return <div className="alerts-message">Loading alerts...</div>;
+    return (
+      <div className="alerts-message">
+        Loading notifications...
+      </div>
+    );
   }
 
-  if (error) {
-    return <div className="alerts-message alerts-error">{error}</div>;
+  if (error && notifications.length === 0) {
+    return (
+      <div className="alerts-message alerts-error">
+        {error}
+        <button type="button" onClick={fetchNotifications}>
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return (
     <div className="alerts-page">
+
+      {/* Page Header */}
       <div className="alerts-header">
         <div>
           <h1>Alerts & Notifications</h1>
-          <p>Monitor important events related to your electricity meter.</p>
+          <p>
+            Stay updated about your electricity meter, bills and payments.
+          </p>
         </div>
-        <span className="alerts-readonly-label">Read only</span>
+
+        <button
+          type="button"
+          className="mark-all-read-button"
+          onClick={handleMarkAllAsRead}
+          disabled={summary.unread === 0 || actionLoading !== null}
+        >
+          {actionLoading === "all"
+            ? "Updating..."
+            : "Mark All as Read"}
+        </button>
       </div>
 
-      {/* Summary cards */}
+      {error && (
+        <div className="alerts-inline-error">
+          {error}
+        </div>
+      )}
+
+      {/* Notification Summary */}
       <div className="alerts-summary-grid">
+
         <div className="alerts-summary-card">
-          <div className="alerts-summary-icon total-icon">🔔</div>
+          <div className="alerts-summary-icon total-icon">
+            🔔
+          </div>
+
           <div>
-            <p>Total Alerts</p>
+            <p>Total Notifications</p>
             <h2>{summary.total}</h2>
           </div>
         </div>
 
         <div className="alerts-summary-card">
-          <div className="alerts-summary-icon open-icon">⏳</div>
+          <div className="alerts-summary-icon open-icon">
+            ●
+          </div>
+
           <div>
-            <p>Open Alerts</p>
-            <h2>{summary.open}</h2>
+            <p>Unread</p>
+            <h2>{summary.unread}</h2>
           </div>
         </div>
 
         <div className="alerts-summary-card">
-          <div className="alerts-summary-icon resolved-icon">✓</div>
+          <div className="alerts-summary-icon resolved-icon">
+            ✓
+          </div>
+
           <div>
-            <p>Resolved Alerts</p>
-            <h2>{summary.resolved}</h2>
+            <p>Read</p>
+            <h2>{summary.read}</h2>
           </div>
         </div>
 
         <div className="alerts-summary-card">
-          <div className="alerts-summary-icon critical-icon">!</div>
+          <div className="alerts-summary-icon critical-icon">
+            ₹
+          </div>
+
           <div>
-            <p>Critical Alerts</p>
-            <h2>{summary.critical}</h2>
+            <p>Payment Reminders</p>
+            <h2>{summary.payment}</h2>
           </div>
         </div>
+
       </div>
 
-      {/* Filters */}
+      {/* Notification Filters */}
       <div className="alerts-filter-card">
         <div>
-          <h3>All Alerts</h3>
-          <p>Review events detected by your meter monitoring system.</p>
+          <h3>All Notifications</h3>
+          <p>Review your latest account and meter updates.</p>
         </div>
 
         <div className="alerts-filters">
           <label>
-            Status
-            <select
-              value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as StatusFilter)
-              }
-            >
-              <option value="All">All Statuses</option>
-              <option value="Open">Open</option>
-              <option value="Resolved">Resolved</option>
-            </select>
-          </label>
+            Notification Status
 
-          <label>
-            Severity
             <select
-              value={severityFilter}
+              value={readFilter}
               onChange={(e) =>
-                setSeverityFilter(e.target.value as SeverityFilter)
+                setReadFilter(e.target.value as ReadFilter)
               }
             >
-              <option value="All">All Severities</option>
-              <option value="Critical">Critical</option>
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
+              <option value="All">All Notifications</option>
+              <option value="Unread">Unread</option>
+              <option value="Read">Read</option>
             </select>
           </label>
 
           <button
             type="button"
-            onClick={() => {
-              setStatusFilter("All");
-              setSeverityFilter("All");
-            }}
+            onClick={() => setReadFilter("All")}
           >
             Clear Filters
           </button>
         </div>
       </div>
 
-      {/* Alert list */}
+      {/* Notifications List */}
       <div className="alerts-list">
-        {filteredAlerts.length > 0 ? (
-          filteredAlerts.map((alert) => (
-            <article className="alert-card" key={alert.id}>
+        {filteredNotifications.length > 0 ? (
+          filteredNotifications.map((notification) => (
+            <article
+              className={`alert-card notification-card ${
+                !notification.isRead
+                  ? "notification-unread"
+                  : ""
+              }`}
+              key={notification.id}
+            >
               <div
-                className={`alert-severity-indicator ${alert.severity.toLowerCase()}`}
+                className={`alert-severity-indicator ${
+                  notification.isRead ? "low" : "high"
+                }`}
               />
 
               <div className="alert-card-content">
                 <div className="alert-card-top">
                   <div className="alert-title-group">
-                    <h3>{alert.title}</h3>
-                    <span
-                      className={`alert-severity-badge ${alert.severity.toLowerCase()}`}
-                    >
-                      {alert.severity}
+                    <h3>{notification.title}</h3>
+
+                    <span className="alert-severity-badge notification-type">
+                      {getNotificationLabel(notification.type)}
                     </span>
+
                     <span
-                      className={`alert-status-badge ${alert.status.toLowerCase()}`}
+                      className={`alert-status-badge ${
+                        notification.isRead
+                          ? "resolved"
+                          : "open"
+                      }`}
                     >
-                      {alert.status}
+                      {notification.isRead ? "Read" : "Unread"}
                     </span>
                   </div>
 
                   <span className="alert-date">
-                    {formatDate(alert.createdAt)}
+                    {formatDate(notification.createdAt)}
                   </span>
                 </div>
 
-                <p className="alert-message">{alert.message}</p>
+                <p className="alert-message">
+                  {notification.message}
+                </p>
 
                 <div className="alert-details">
-                  <span>Meter: <strong>{alert.meterId}</strong></span>
-                  <span>Source: <strong>{alert.source}</strong></span>
-                  <span>Alert ID: <strong>{alert.id}</strong></span>
+                  <span>
+                    Notification ID:{" "}
+                    <strong>{notification.id}</strong>
+                  </span>
+
+                  {!notification.isRead && (
+                    <button
+                      type="button"
+                      className="mark-read-button"
+                      onClick={() =>
+                        handleMarkAsRead(notification.id)
+                      }
+                      disabled={actionLoading !== null}
+                    >
+                      {actionLoading === notification.id
+                        ? "Updating..."
+                        : "Mark as Read"}
+                    </button>
+                  )}
                 </div>
               </div>
             </article>
@@ -213,18 +458,160 @@ const Alerts = () => {
         ) : (
           <div className="alerts-empty">
             <div className="alerts-empty-icon">🔔</div>
-            <h3>No alerts found</h3>
+
+            <h3>No notifications found</h3>
+
             <p>
-              No alerts match the selected filters. Try changing or clearing
-              your filters.
+              {readFilter === "Unread"
+                ? "You're all caught up! There are no unread notifications."
+                : "No notifications match the selected filter."}
             </p>
           </div>
         )}
       </div>
 
+      {/* Notification Results Count */}
       <div className="alerts-results-count">
-        Showing {filteredAlerts.length} of {alerts.length} alerts
+        Showing {filteredNotifications.length} of{" "}
+        {notifications.length} notifications
       </div>
+
+      {/* Notification Preferences - At the Bottom */}
+      <section className="notification-preferences-card">
+
+        <div className="preferences-heading">
+          <div>
+            <h2>Notification Preferences</h2>
+            <p>
+              Choose how you want to receive account and meter updates.
+            </p>
+          </div>
+
+          <span className="preferences-icon">⚙</span>
+        </div>
+
+        {preferencesLoading ? (
+          <div className="preferences-loading">
+            Loading your preferences...
+          </div>
+        ) : preferences ? (
+          <>
+            <div className="preference-options">
+
+              {/* Email Notifications */}
+              <div className="preference-option">
+                <div className="preference-option-icon email-preference-icon">
+                  ✉
+                </div>
+
+                <div className="preference-option-details">
+                  <h3>Email Notifications</h3>
+
+                  <p>
+                    Receive bill updates, payment confirmations and meter
+                    alerts through email.
+                  </p>
+
+                  <p className="preference-status">
+                    {preferences.emailEnabled
+                      ? "Enabled"
+                      : "Disabled"}
+                  </p>
+                </div>
+
+                <label className="preference-toggle">
+                  <input
+                    type="checkbox"
+                    checked={preferences.emailEnabled}
+                    onChange={(e) =>
+                      handleEmailToggle(e.target.checked)
+                    }
+                    disabled={savingPreferences}
+                  />
+
+                  <span className="preference-toggle-slider" />
+                </label>
+              </div>
+
+              {/* SMS Notifications */}
+              <div className="preference-option">
+                <div className="preference-option-icon sms-preference-icon">
+                  ☎
+                </div>
+
+                <div className="preference-option-details">
+                  <h3>SMS Notifications</h3>
+
+                  <p>
+                    Receive important reminders and meter alerts through SMS.
+                  </p>
+
+                  <p className="preference-status">
+                    {preferences.smsEnabled
+                      ? "Enabled"
+                      : "Disabled"}
+                  </p>
+                </div>
+
+                <label className="preference-toggle">
+                  <input
+                    type="checkbox"
+                    checked={preferences.smsEnabled}
+                    onChange={(e) =>
+                      handleSmsToggle(e.target.checked)
+                    }
+                    disabled={savingPreferences}
+                  />
+
+                  <span className="preference-toggle-slider" />
+                </label>
+              </div>
+
+            </div>
+
+            {/* Save Preferences */}
+            <div className="preferences-footer">
+              <div>
+                {preferencesError && (
+                  <p className="preferences-error">
+                    {preferencesError}
+                  </p>
+                )}
+
+                {preferencesSuccess && (
+                  <p className="preferences-success">
+                    {preferencesSuccess}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="save-preferences-button"
+                onClick={handleSavePreferences}
+                disabled={savingPreferences || !preferencesDirty}
+              >
+                {savingPreferences
+                  ? "Saving..."
+                  : "Save Preferences"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="preferences-error">
+            {preferencesError}
+
+            <button
+              type="button"
+              onClick={fetchPreferences}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+      </section>
+
     </div>
   );
 };

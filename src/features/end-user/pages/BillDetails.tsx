@@ -78,7 +78,6 @@ function BillDetails() {
     })}`;
   };
 
-  // Convert values safely into numbers.
   const getValidNumber = (value: unknown): number | null => {
     if (value === null || value === undefined || value === "") {
       return null;
@@ -89,13 +88,11 @@ function BillDetails() {
     return Number.isFinite(number) ? number : null;
   };
 
-  // Sort readings chronologically.
   const sortedReadings = [...readings].sort(
     (a, b) =>
       new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
-  // Calculate consumption from consecutive meter readings.
   const readingsWithConsumption = sortedReadings.map(
     (item, index) => {
       const currentReading = getValidNumber(item.reading);
@@ -135,6 +132,10 @@ function BillDetails() {
     0
   );
 
+  const handleDownloadPDF = () => {
+    window.print();
+  };
+
   if (loading) {
     return (
       <div className="bill-details-message">
@@ -157,7 +158,6 @@ function BillDetails() {
 
   return (
     <div className="bill-details-page">
-
       <button
         className="back-to-bills no-print"
         onClick={() => navigate("/user/bills")}
@@ -241,7 +241,7 @@ function BillDetails() {
 
           <button
             className="print-button no-print"
-            onClick={() => window.print()}
+            onClick={handleDownloadPDF}
           >
             🖨 Print
           </button>
@@ -292,7 +292,10 @@ function BillDetails() {
       </section>
 
       <div className="bill-actions no-print">
-        <button className="download-button" disabled>
+        <button
+          className="download-button"
+          onClick={handleDownloadPDF}
+        >
           ↓ Download PDF
         </button>
 
@@ -302,9 +305,8 @@ function BillDetails() {
       </div>
 
       <p className="phase-note no-print">
-        Payment and PDF download features are not enabled in Phase 1.
+        Download your bill using the browser's Save as PDF option.
       </p>
-
     </div>
   );
 }
