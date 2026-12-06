@@ -48,5 +48,23 @@ export const getZoneSettings = (zoneId: string) =>
     })),
   }));
 
+export async function saveZoneSettings(settings: ZoneSettings) {
+  const records = await API.get<SettingsRecord[]>(`/settings?zoneId=${encodeURIComponent(settings.zoneId)}`);
+  const current = records.data[0];
+  const values = {
+    highConsumption: settings.highConsumption,
+    alertThresholdKwh: settings.highConsumption,
+    lowConsumption: settings.lowConsumption,
+    abnormalFrequency: settings.abnormalFrequency,
+    inactiveDuration: settings.inactiveDuration,
+    emailNotifications: settings.emailNotifications,
+    smsNotifications: settings.smsNotifications,
+    dashboardNotifications: settings.dashboardNotifications,
+  };
+  return current
+    ? API.patch<SettingsRecord>(`/settings/${encodeURIComponent(current.id)}`, values)
+    : API.post<SettingsRecord>("/settings", { id: `ZS-${settings.zoneId}`, scope: "Zone", zoneId: settings.zoneId, ...values });
+}
+
 export const getConsumptionByMeter = (meterId: string) =>
   getMeterReadings(meterId);
