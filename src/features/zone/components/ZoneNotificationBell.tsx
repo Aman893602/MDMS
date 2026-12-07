@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bell } from "lucide-react";
 import { getNotificationsForAdmin, setNotificationRead, type ZoneNotification } from "../services/notificationService";
-import { useZoneAdmin } from "../useZoneAdmin";
+import { useAuth } from "../../auth/context/AuthContext";
 
 export default function ZoneNotificationBell() {
-  const { zoneId, zones } = useZoneAdmin();
-  const adminId = zones.find((zone) => zone.id === zoneId)?.adminId;
+  const { user } = useAuth();
+  const adminId = user?.role === "zone" ? user.id : "";
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [items, setItems] = useState<ZoneNotification[]>([]);
   const [error, setError] = useState("");
@@ -25,18 +25,20 @@ export default function ZoneNotificationBell() {
   }, [adminId]);
 
   async function markRead(notification: ZoneNotification, isRead = true) {
+    if (!adminId) return;
     setBusy(true);
     try {
-      await setNotificationRead(notification.id, isRead);
+      await setNotificationRead(adminId, notification.id, isRead);
       setItems((current) => current.map((item) => item.id === notification.id ? { ...item, isRead, status: isRead ? "Read" : "Unread" } : item));
     } catch { setError("Could not update this notification."); }
     finally { setBusy(false); }
   }
 
   async function markAllRead() {
+    if (!adminId) return;
     setBusy(true);
     try {
-      await Promise.all(items.filter((item) => !item.isRead && item.status !== "Read").map((item) => setNotificationRead(item.id, true)));
+      await Promise.all(items.filter((item) => !item.isRead && item.status !== "Read").map((item) => setNotificationRead(adminId, item.id, true)));
       setItems((current) => current.map((item) => ({ ...item, isRead: true, status: "Read" })));
     } catch { setError("Some notifications could not be marked read."); }
     finally { setBusy(false); }

@@ -10,6 +10,9 @@ import type { Alert } from "../types/alert";
 import { useZoneAdmin } from "../useZoneAdmin";
 import { aggregateDay, aggregateMonth, aggregateWeek, aggregateYear } from "../utils/aggregation";
 
+const latestReadingDate = (readings: Array<{ date: string }>) =>
+  readings.reduce((latest, reading) => reading.date > latest ? reading.date : latest, "");
+
 function Dashboard() {
   const navigate = useNavigate();
   const { zoneId, zoneName } = useZoneAdmin();
@@ -43,10 +46,16 @@ function Dashboard() {
     ? readings.reduce((sum, item) => sum + item.unitsConsumed, 0) / readings.length
     : 0;
   const chartData = useMemo(() => {
-    if (range === "Day") return aggregateDay(hourlyReadings);
-    if (range === "Month") return aggregateMonth(readings);
-    if (range === "Year") return aggregateYear(readings);
-    return aggregateWeek(readings);
+    if (range === "Day") {
+      const latestDate = latestReadingDate(hourlyReadings);
+      return aggregateDay(hourlyReadings, latestDate ? new Date(`${latestDate}T00:00:00`) : new Date());
+    }
+
+    const latestDate = latestReadingDate(readings);
+    const anchor = latestDate ? new Date(`${latestDate}T00:00:00`) : new Date();
+    if (range === "Month") return aggregateMonth(readings, anchor);
+    if (range === "Year") return aggregateYear(readings, anchor);
+    return aggregateWeek(readings, anchor);
   }, [hourlyReadings, readings, range]);
 
   return (

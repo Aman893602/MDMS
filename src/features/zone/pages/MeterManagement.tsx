@@ -5,20 +5,40 @@ import {
   useNavigate,
   useRevalidator,
   useSearchParams,
+  redirect,
   type LoaderFunctionArgs,
 } from 'react-router-dom';
 import MeterTable from '../components/MeterTable';
 import ZoneModal from '../components/ZoneModal';
 import TableFilters from '../../../shared/components/TableFilters';
-import { getMeterPageByZone, getMeters, getMetersForZoneExport, saveZoneMeter, updateMeterStatus } from '../services/meterService';
+import { getMeterPageByZone, getMetersByZone, getMetersForZoneExport, saveZoneMeter, updateMeterStatus } from '../services/meterService';
 import { getCustomersByZone } from '../services/userService';
+import { getZoneForAdmin } from '../services/zoneService';
 import type { Meter } from '../types/meter';
 import { useZoneAdmin } from '../useZoneAdmin';
 import { downloadCsv, parseCsv, type CsvRow } from '../utils/csv';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const search = new URL(request.url).searchParams;
-  const zoneId = localStorage.getItem('mdms.zoneId') ?? 'Z001';
+  const storedSession = localStorage.getItem('mdms.session');
+  if (!storedSession) throw redirect('/login');
+  let session: unknown;
+  try {
+    session = JSON.parse(storedSession);
+  } catch {
+    throw redirect('/login');
+  }
+  if (typeof session !== 'object' || session === null || !('role' in session) || session.role !== 'zone') {
+    throw redirect('/access-denied');
+  }
+  if (!('id' in session) || typeof session.id !== 'string' || !session.id) {
+    throw new Error('Your session is invalid. Please sign in again.');
+  }
+  if (!('zoneId' in session) || typeof session.zoneId !== 'string' || !session.zoneId) {
+    throw new Error('Your account is not assigned to a zone.');
+  }
+  const zoneId = session.zoneId;
+  await getZoneForAdmin(session.id, zoneId);
   const params: Record<string, string | number> = {
     _page: Math.max(1, Number(search.get('page')) || 1),
     _per_page: 8,
@@ -128,7 +148,7 @@ export default function MeterManagement() {
     setCsvError('');
     setCsvSummary('');
     try {
-      const result = await getMeters();
+      const result = await getMetersByZone(zoneId);
       setExistingMeters(result.data);
     } catch {
       setCsvError('Could not load existing meters for duplicate checks.');

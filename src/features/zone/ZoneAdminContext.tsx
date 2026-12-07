@@ -1,41 +1,49 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { getZones } from "./services/zoneService";
+import { useAuth } from "../auth/context/AuthContext";
+import { getZoneForAdmin } from "./services/zoneService";
 import type { Zone } from "./types/zone";
 import { ZoneAdminContext } from "./zone-admin-context";
 
 export function ZoneAdminProvider({ children }: { children: ReactNode }) {
-  const [zones, setZones] = useState<Zone[]>([]);
-  const [zoneId, setZoneIdState] = useState(
-    () => localStorage.getItem("mdms.zoneId") ?? "Z001",
-  );
+  const { user } = useAuth();
+  const [zoneState, setZoneState] = useState<{
+    requestKey: string;
+    zone: Zone | null;
+    error: string;
+  }>({ requestKey: "", zone: null, error: "" });
+  const zoneId = user?.role === "zone" ? user.zoneId ?? "" : "";
+  const requestKey = user?.role === "zone" && zoneId ? `${user.id}:${zoneId}` : "";
 
   useEffect(() => {
-    getZones()
+    let active = true;
+    if (!requestKey || !user || !zoneId) return;
+
+    getZoneForAdmin(user.id, zoneId)
       .then(({ data }) => {
-        setZones(data);
-
-        if (!data.some((zone) => zone.id === zoneId) && data[0]) {
-          localStorage.setItem("mdms.zoneId", data[0].id);
-          setZoneIdState(data[0].id);
-        }
+        if (active) setZoneState({ requestKey, zone: data, error: "" });
       })
-      .catch(() => setZones([]));
-  }, [zoneId]);
+      .catch(() => {
+        if (active) setZoneState({ requestKey, zone: null, error: "Your assigned zone could not be loaded." });
+      });
 
-  const setZoneId = (nextZoneId: string) => {
-    localStorage.setItem("mdms.zoneId", nextZoneId);
-    setZoneIdState(nextZoneId);
-  };
+    return () => {
+      active = false;
+    };
+  }, [requestKey, user, zoneId]);
 
+  const stateMatchesSession = Boolean(requestKey && zoneState.requestKey === requestKey);
   const value = useMemo(
     () => ({
-      zones,
       zoneId,
-      zoneName:
-        zones.find((zone) => zone.id === zoneId)?.name ?? "Mangalore North",
-      setZoneId,
+      zoneName: stateMatchesSession ? zoneState.zone?.name ?? "" : "",
+      isLoading: Boolean(requestKey && !stateMatchesSession),
+      error: user?.role !== "zone" || !zoneId
+        ? "Your account is not assigned to a zone."
+        : stateMatchesSession
+          ? zoneState.error
+          : "",
     }),
-    [zones, zoneId],
+    [zoneId, requestKey, stateMatchesSession, zoneState, user?.role],
   );
 
   return (

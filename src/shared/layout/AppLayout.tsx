@@ -73,10 +73,7 @@ export default function AppLayout({
 
   // Fetch unread notifications for logged-in customer
   useEffect(() => {
-    if (role !== "user" || !user?.id) {
-      setUnreadCount(0);
-      return;
-    }
+    if (role !== "user" || !user?.id) return;
 
     let isMounted = true;
 
@@ -140,17 +137,6 @@ export default function AppLayout({
     };
   }, [role, user?.id, location.pathname]);
 
-  function switchRole(value: Role) {
-    localStorage.setItem("mdms.role", value);
-
-    if (value === "zone") {
-      localStorage.setItem("mdms.zoneId", "Z001");
-    }
-
-    setMobileOpen(false);
-    navigate(`/${value}/dashboard`);
-  }
-
   function handleLogout() {
     logout();
     setMobileOpen(false);
@@ -186,22 +172,6 @@ export default function AppLayout({
         >
           <X size={20} />
         </button>
-
-        <label className="mdms-role-picker">
-          <span>DEMO WORKSPACE</span>
-
-          <select
-            aria-label="Switch demo role"
-            value={role}
-            onChange={(event) =>
-              switchRole(event.target.value as Role)
-            }
-          >
-            <option value="enterprise">Enterprise admin</option>
-            <option value="zone">Zone admin</option>
-            <option value="user">End user</option>
-          </select>
-        </label>
 
         <p className="mdms-nav-label">WORKSPACE</p>
 

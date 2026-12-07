@@ -3,16 +3,20 @@ import type { User } from "../types/user";
 
 export type CustomerInput = Pick<User, "name" | "email" | "phone" | "address" | "status">;
 
-export const getUsers = () => API.get<User[]>("/users");
-
-export const getUserById = (id: string) =>
-  API.get<User>(`/users/${id}`);
-
 export const getUsersByZone = (zoneId: string) =>
   API.get<User[]>(`/users?zoneId=${zoneId}`);
 
 export const getCustomersByZone = (zoneId: string) =>
   API.get<User[]>(`/users?zoneId=${zoneId}&role=Customer`);
+
+export async function getCustomerByIdInZone(id: string, zoneId: string) {
+  const response = await API.get<User[]>("/users", {
+    params: { id, zoneId, role: "Customer" },
+  });
+  const customer = response.data[0];
+  if (!customer) throw new Error("This customer does not belong to your zone.");
+  return { ...response, data: customer };
+}
 
 export interface CustomerPage {
   data: User[];
@@ -44,18 +48,16 @@ export const getCustomerPageByZone = (zoneId: string, options: {
 };
 
 export async function saveZoneCustomer(zoneId: string, input: CustomerInput, customerId?: string) {
-  const response = await API.get<User[]>("/users");
-  const duplicateEmail = response.data.some((user) =>
-    user.email.trim().toLowerCase() === input.email.trim().toLowerCase()
-    && user.id !== customerId,
-  );
+  const email = input.email.trim().toLowerCase();
+  const [emailResponse, zoneCustomers] = await Promise.all([
+    API.get<User[]>("/users", { params: { email } }),
+    API.get<User[]>("/users", { params: { zoneId, role: "Customer" } }),
+  ]);
+  const duplicateEmail = emailResponse.data.some((user) => user.id !== customerId);
   if (duplicateEmail) throw new Error("That email address is already registered.");
-  const existing = customerId ? response.data.find((user) => user.id === customerId) : undefined;
-  if (customerId && (!existing || existing.role !== "Customer" || existing.zoneId !== zoneId)) {
-    throw new Error("This customer does not belong to the selected zone.");
-  }
+  const existing = customerId ? (await getCustomerByIdInZone(customerId, zoneId)).data : undefined;
   const payload: User = {
-    id: customerId ?? nextCustomerId(response.data),
+    id: customerId ?? nextCustomerId(zoneId, zoneCustomers.data),
     name: input.name.trim(),
     email: input.email.trim().toLowerCase(),
     phone: input.phone.trim(),
@@ -70,18 +72,16 @@ export async function saveZoneCustomer(zoneId: string, input: CustomerInput, cus
     : API.post<User>("/users", payload);
 }
 
-function nextCustomerId(users: User[]) {
+function nextCustomerId(zoneId: string, users: User[]) {
+  const prefix = `C-${zoneId}-`;
   const max = users.reduce((highest, user) => {
-    const match = /^C(\d+)$/.exec(user.id);
+    const match = user.id.startsWith(prefix) ? /^(\d+)$/.exec(user.id.slice(prefix.length)) : null;
     return Math.max(highest, match ? Number(match[1]) : 0);
   }, 0);
-  return `C${String(max + 1).padStart(4, "0")}`;
+  return `${prefix}${String(max + 1).padStart(4, "0")}`;
 }
 
 export async function updateCustomerStatus(zoneId: string, customerId: string, status: User["status"]) {
-  const response = await API.get<User>(`/users/${encodeURIComponent(customerId)}`);
-  if (response.data.role !== "Customer" || response.data.zoneId !== zoneId) {
-    throw new Error("This customer does not belong to the selected zone.");
-  }
+  await getCustomerByIdInZone(customerId, zoneId);
   return API.patch<User>(`/users/${encodeURIComponent(customerId)}`, { status });
 }

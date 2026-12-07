@@ -1,11 +1,6 @@
 import API from "../../../services/http";
 import type { Alert } from "../types/alert";
 
-export const getAlerts = () => API.get<Alert[]>("/alerts");
-
-export const getAlertById = (id: string) =>
-  API.get<Alert>(`/alerts/${id}`);
-
 export const getAlertsByZone = (zoneId: string) =>
   API.get<Alert[]>(`/alerts?zoneId=${zoneId}`);
 
