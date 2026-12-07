@@ -18,7 +18,9 @@ const point = (id: string, date: string, units: number): ZoneChartPoint => ({ id
 export function aggregateDay(readings: Array<MeterReading & { hour?: string }>, day = new Date()): ZoneChartPoint[] {
   const key = dateKey(day);
   const grouped = new Map<number, number>();
-  readings.filter((reading) => reading.date === key).forEach((reading) => {
+  const dayReadings = readings.filter((reading) => reading.date === key);
+  if (!dayReadings.length) return [];
+  dayReadings.forEach((reading) => {
     const hour = reading.hour ? Number(reading.hour.slice(0, 2)) : new Date(`${reading.date}T00:00:00`).getHours();
     grouped.set(hour, (grouped.get(hour) ?? 0) + Number(reading.unitsConsumed || 0));
   });
@@ -28,7 +30,13 @@ export function aggregateDay(readings: Array<MeterReading & { hour?: string }>, 
 export function aggregateWeek(readings: MeterReading[], anchor = new Date()): ZoneChartPoint[] {
   const date = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
   date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-  const totals = sumByDate(readings);
+  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7);
+  const weekReadings = readings.filter((reading) => {
+    const readingDate = new Date(`${reading.date}T00:00:00`);
+    return readingDate >= date && readingDate < end;
+  });
+  if (!weekReadings.length) return [];
+  const totals = sumByDate(weekReadings);
   return Array.from({ length: 7 }, (_, index) => {
     const day = new Date(date.getTime() + index * DAY_MS);
     const key = dateKey(day);
@@ -37,9 +45,12 @@ export function aggregateWeek(readings: MeterReading[], anchor = new Date()): Zo
 }
 
 export function aggregateMonth(readings: MeterReading[], anchor = new Date()): ZoneChartPoint[] {
-  const totals = sumByDate(readings);
   const year = anchor.getFullYear();
   const month = anchor.getMonth();
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+  const monthReadings = readings.filter((reading) => reading.date.startsWith(monthPrefix));
+  if (!monthReadings.length) return [];
+  const totals = sumByDate(monthReadings);
   const days = new Date(year, month + 1, 0).getDate();
   const weekly = Array.from({ length: 5 }, () => 0);
   for (let day = 1; day <= days; day += 1) {
@@ -50,8 +61,10 @@ export function aggregateMonth(readings: MeterReading[], anchor = new Date()): Z
 }
 
 export function aggregateYear(readings: MeterReading[], anchor = new Date()): ZoneChartPoint[] {
-  const totals = sumByDate(readings);
   const year = anchor.getFullYear();
+  const yearReadings = readings.filter((reading) => reading.date.startsWith(`${year}-`));
+  if (!yearReadings.length) return [];
+  const totals = sumByDate(yearReadings);
   const monthly = Array.from({ length: 12 }, () => 0);
   totals.forEach((units, key) => {
     const [readingYear, readingMonth] = key.split("-").map(Number);

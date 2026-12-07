@@ -1,10 +1,13 @@
 import API from "../../../services/http";
 import type { Zone } from "../types/zone";
 
-export const getZones = () => API.get<Zone[]>("/zones");
-
-export const getZoneById = (id: string) =>
-  API.get<Zone>(`/zones/${id}`);
-
-export const getZoneByAdminId = (adminId: string) =>
-  API.get<Zone[]>(`/zones?adminId=${adminId}`);
+export async function getZoneForAdmin(adminId: string, zoneId: string) {
+  const response = await API.get<Zone[]>("/zones", {
+    params: { adminId, id: zoneId },
+  });
+  const zone = response.data[0];
+  if (response.data.length !== 1 || !zone || zone.adminId !== adminId || zone.id !== zoneId) {
+    throw new Error("The session is not assigned to this zone.");
+  }
+  return { ...response, data: zone };
+}

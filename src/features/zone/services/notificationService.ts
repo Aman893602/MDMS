@@ -17,8 +17,13 @@ export const getNotificationsForAdmin = (adminId: string) =>
     data: [...response.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
   }));
 
-export const setNotificationRead = (notificationId: string, isRead: boolean) =>
-  API.patch<ZoneNotification>(`/notifications/${encodeURIComponent(notificationId)}`, {
+export async function setNotificationRead(adminId: string, notificationId: string, isRead: boolean) {
+  const notification = await API.get<ZoneNotification[]>("/notifications", {
+    params: { id: notificationId, userId: adminId },
+  });
+  if (!notification.data.length) throw new Error("This notification does not belong to your account.");
+  return API.patch<ZoneNotification>(`/notifications/${encodeURIComponent(notificationId)}`, {
     isRead,
     status: isRead ? "Read" : "Unread",
   });
+}

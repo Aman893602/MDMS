@@ -66,5 +66,5 @@ export async function saveZoneSettings(settings: ZoneSettings) {
     : API.post<SettingsRecord>("/settings", { id: `ZS-${settings.zoneId}`, scope: "Zone", zoneId: settings.zoneId, ...values });
 }
 
-export const getConsumptionByMeter = (meterId: string) =>
-  getMeterReadings(meterId);
+export const getConsumptionByMeter = (meterId: string, zoneId: string) =>
+  getMeterReadings(meterId, zoneId);

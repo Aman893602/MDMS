@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getMeterById, getMeterReadings } from "../services/meterService";
-import { getUserById } from "../services/userService";
+import { getCustomerByIdInZone } from "../services/userService";
 import type { Meter, MeterReading } from "../types/meter";
 import type { User } from "../types/user";
 import { useZoneAdmin } from "../useZoneAdmin";
@@ -19,11 +19,10 @@ function MeterDetails() {
 
   useEffect(() => {
     if (!meterId) return;
-    Promise.all([getMeterById(meterId), getMeterReadings(meterId)])
+    Promise.all([getMeterById(meterId, zoneId), getMeterReadings(meterId, zoneId)])
       .then(async ([meterResult, readingsResult]) => {
-        if (meterResult.data.zoneId !== zoneId) throw new Error("This meter belongs to a different zone.");
         setMeter(meterResult.data);
-        const customerResult = await getUserById(meterResult.data.customerId).catch(() => null);
+        const customerResult = await getCustomerByIdInZone(meterResult.data.customerId, zoneId).catch(() => null);
         setOwner(customerResult?.data ?? null);
         setReadings([...readingsResult.data].sort((a, b) => a.date.localeCompare(b.date)));
       })

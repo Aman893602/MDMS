@@ -1,8 +1,8 @@
 # Zone Admin Phase 2 integration points
 
-The repository currently has a demo role selector and a selectable zone, but no authenticated session, protected route, credentials-email sender, profile update API, or shared audit-write service. The Zone Admin screens implement their independent Phase 2 behavior and use the selected zone ID in API filters. JSON Server is a learning/demo API and does not enforce authorization.
+The Zone Admin area uses the authenticated session's `zoneId` and `userId`. It loads only the zone record assigned to that user, and all Zone data requests include the session zone as an API filter. The Zone selector and Phase 1 role switcher are removed. JSON Server is a learning/demo API and does not enforce authorization, so these client-side filters are not a substitute for backend authorization.
 
-When the shared auth work is available, expose a session contract equivalent to:
+The shared session contract is:
 
 ```ts
 interface AuthenticatedSession {
@@ -12,7 +12,7 @@ interface AuthenticatedSession {
 }
 ```
 
-`ZoneAdminContext` should then receive that `zoneId` from the shared session, and the shared route guard should protect `/zone/*` for `ZoneAdmin`. The existing demo zone picker should be disabled for an authenticated session.
+`ZoneAdminContext` validates the session's zone against the zone's `adminId`, and the shared route guard protects `/zone/*` for the `zone` role.
 
 The customer create flow needs the team's shared credentials-email operation (recipient/customer ID and a one-time credential or setup link). Do not send credentials until that operation exists. Profile edits and password changes belong in the existing shared profile service once it exposes persisted update methods and current-password verification.
 

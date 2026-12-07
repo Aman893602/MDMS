@@ -14,7 +14,10 @@ export default function ZoneAdminLayout() {
 }
 
 function ZoneLayoutContent() {
-  const { zoneName } = useZoneAdmin();
+  const { zoneName, isLoading, error } = useZoneAdmin();
+  if (isLoading) return <main className="zone-page"><div className="loading-card">Loading your assigned zone…</div></main>;
+  if (error) return <main className="zone-page"><div className="notice notice-error" role="alert">{error}</div></main>;
+
   return <>
     <AppLayout role="zone" scopeLabel={zoneName} />
     <ZonePicker />

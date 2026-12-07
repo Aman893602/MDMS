@@ -67,10 +67,6 @@ export function Login() {
 
       localStorage.setItem("mdms.role", authenticatedUser.role);
 
-      if (authenticatedUser.role === "zone" && authenticatedUser.zoneId) {
-        localStorage.setItem("mdms.zoneId", authenticatedUser.zoneId);
-      }
-
       navigate(`/${authenticatedUser.role}/dashboard`, {
         replace: true,
       });
