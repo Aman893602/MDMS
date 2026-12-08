@@ -30,13 +30,13 @@ Copy `.env.example` to `.env` only if you do not already have a configured `.env
 
 Creating a zone sends credentials for its new administrator. If email fails, the enterprise API rolls back the new records and reports the error. Password reset uses a 30-minute hashed token; the existing reset API rejects used and expired tokens.
 
-The Google Map needs the trainer's key in `VITE_GOOGLE_MAPS_API_KEY`. Without it, the dashboard shows an explanation and the usable zone cards. Once supplied, enable Maps JavaScript API, restrict the key to the required API and website URLs, and restart Vite. Advanced markers use `DEMO_MAP_ID` for development; a real map ID can be set in `VITE_GOOGLE_MAPS_MAP_ID`. See the [Google Maps setup documentation](https://developers.google.com/maps/documentation/javascript/advanced-markers/start).
+The dashboard uses Leaflet 1.9.4 with OpenStreetMap tiles. No map API key or billing account is needed. Open Enterprise Dashboard and select or hover over a red zone marker to see its status, active users, current-month consumption and critical alerts. Coordinates come from Zone Management; missing or invalid coordinates are skipped with a notice. Internet access is needed for map tiles. If tiles fail, markers remain usable and Retry map reloads the map.
 
 ## Member 3: Enterprise & Integration
 
 | Screen | Route | Implemented behavior |
 | --- | --- | --- |
-| Dashboard | `/enterprise/dashboard` | Live active-zone/meter counts, open critical alerts, reading-based chart, zone map when configured |
+| Dashboard | `/enterprise/dashboard` | Live active-zone/meter counts, open critical alerts, reading-based chart, interactive Leaflet/OpenStreetMap zone map |
 | Zone Management | `/enterprise/zones` | Search/filter/sort/pagination, create zone plus new administrator and email, edit, activate/deactivate |
 | Zone details | `/enterprise/zones/:zoneId` | Live counts and API-filtered meter/user tabs for the selected zone |
 | Meter Management | `/enterprise/meters` | Edit installation details and activate/deactivate; one existing customer and zone are preserved |
@@ -87,13 +87,15 @@ npm run test:server
 
 The backend tests use isolated HTTP databases and captured email. They cover reset token expiry/reuse, enterprise permissions, account creation, duplicate emails, failed-email rollback, failed-audit rollback, status changes, ownership, settings, password verification, period boundaries, aggregation and idempotent seeding. Browser checks additionally cover real JSON Server persistence, protected login, forms, notifications, charts and CSV/PDF downloads using a database copy.
 
-Google Maps still needs a supplied key and a live rendering check. Captured-email tests do not prove delivery through your actual Ethereal account: separately create a disposable zone/admin and inspect its captured credentials, and complete a password-reset round trip for a disposable account.
+The public OpenStreetMap tile service requires visible attribution and normal browser caching; it has no availability guarantee. For a larger deployment choose a suitable tile provider. See the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and [Leaflet documentation](https://leafletjs.com/reference-1.9.4.html).
+
+Captured-email tests do not prove delivery through your actual Ethereal account: separately create a disposable zone/admin and inspect its captured credentials, and complete a password-reset round trip for a disposable account.
 
 This remains an assignment demo. Login compares plaintext fixture passwords and stores a session in localStorage. The enterprise API verifies the active role using the supplied `X-User-Id`, which is not a signed session, and JSON Server remains directly accessible. A production version needs backend login, hashed passwords, signed sessions, authorization on every data endpoint, database transactions and atomic reset-token consumption. Automatic auditing here covers enterprise API mutations; teammate user-creation/edit paths must also record account dates/status history and audit events when integrating their Phase 2 work.
 
 ## Suggested presentation demo
 
-1. Sign in as enterprise and show active counts, critical alerts and the four chart periods.
+1. Sign in as enterprise and show active counts, critical alerts and the four chart periods. Scroll to Zone map, zoom in, and click a red marker to explain its live zone summary.
 2. Create a test zone and administrator; show the captured Ethereal email when SMTP is configured.
 3. Edit the zone, refresh to prove persistence, and explain the deactivation confirmation.
 4. Edit an existing meter and user; deactivate/reactivate the user.

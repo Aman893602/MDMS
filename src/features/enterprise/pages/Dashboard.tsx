@@ -12,7 +12,7 @@ export const loader = ({ request }: LoaderFunctionArgs) => getDashboard(request.
 export default function Dashboard() {
   const { zones, criticalAlerts, consumption } = useLoaderData<typeof loader>();
   return (
-    <div className="mdms-page">
+    <div className="mdms-page mdms-dashboard">
       <PageHeader
         title="Enterprise dashboard"
         subtitle="A clear overview of your zones, meters, and priority alerts."
@@ -67,25 +67,27 @@ export default function Dashboard() {
           </Link>
         </section>
       </div>
-      <ZoneMap zones={zones} consumption={consumption} />
-      <section className="mdms-card">
-        <div className="mdms-card-heading">
-          <h2>Your service network</h2>
-          <p>Select a zone to inspect its meters and customers.</p>
-        </div>
-        <div className="mdms-zone-grid">
-          {zones.map((zone) => (
-            <Link to={`/enterprise/zones/${zone.id}`} className="mdms-zone-tile" key={zone.id}>
-              <Building2 size={19} />
-              <strong>{zone.name}</strong>
-              <span>
-                {zone.meterCount} meters · {zone.customerCount} customers
-              </span>
-              <StatusBadge value={zone.status} />
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="mdms-dashboard-network">
+        <ZoneMap zones={zones} consumption={consumption} />
+        <section className="mdms-card">
+          <div className="mdms-card-heading">
+            <h2>Your service network</h2>
+            <p>Select a zone to inspect its meters and customers.</p>
+          </div>
+          <div className="mdms-zone-grid">
+            {zones.map((zone) => (
+              <Link to={`/enterprise/zones/${zone.id}`} className="mdms-zone-tile" key={zone.id}>
+                <Building2 size={19} />
+                <strong>{zone.name}</strong>
+                <span>
+                  {zone.meterCount} meters · {zone.customerCount} customers
+                </span>
+                <StatusBadge value={zone.status} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

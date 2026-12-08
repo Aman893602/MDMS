@@ -4,8 +4,8 @@
     "lines": 47
   },
   "src/app/routes.tsx": {
-    "sha256": "e50fa001909a292bb5e8409d16b877bf1622d5f0e8972273bb4e54cc84c201d0",
-    "lines": 254
+    "sha256": "18af69eef1f30def472cfa41021f8d77f80ab8d18f82fd3b5e3374c4f15fe2a1",
+    "lines": 255
   },
   "src/shared/layout/AppLayout.tsx": {
     "sha256": "1f6a8f8d1bec4841adbaa22e32cc160545b938276e1d31decf19576f5b72b231",
@@ -44,8 +44,8 @@
     "lines": 219
   },
   "src/features/enterprise/pages/Dashboard.tsx": {
-    "sha256": "a6931707eb40ca02df657668fa1195a0001d91d13542ac2357241eb8ef44f68a",
-    "lines": 92
+    "sha256": "8121a0d374ff71d3e0fa853489531d5b5403ff0f495256310abf7bba4f1a0549",
+    "lines": 94
   },
   "src/features/enterprise/pages/Reports.tsx": {
     "sha256": "8dcc9d3bdec04979945bb92694de5e91f50bcafc8433e0944a76705287ebee76",
@@ -56,8 +56,8 @@
     "lines": 52
   },
   "src/features/enterprise/components/ZoneMap.tsx": {
-    "sha256": "b7a59d3159cd1e4070f70a3ed6e11ed53bee4ce4bb4b86d3812df276c0d82388",
-    "lines": 77
+    "sha256": "b0c422dcc5f4c885ca13503e68d3c66dd161ac7aa5482533e52664daa51bcda1",
+    "lines": 74
   },
   "src/features/enterprise/pages/Alerts.tsx": {
     "sha256": "e4d820344503750c8c9207f18f0111d43d1faac5b07f3e5589ebb00e8612e2eb",
@@ -140,7 +140,11 @@
     "lines": 54
   },
   "src/shared/styles/workspace.css": {
-    "sha256": "54b2f2331d1f77333c684a39d7a886f154730bd0894e5d04f8ad1224f7035288",
-    "lines": 1002
+    "sha256": "c7d113f681377018ecef4f6af2a8646cd628393cd5b0cea7cb7cdd848ed4e7ac",
+    "lines": 1009
+  },
+  "src/features/enterprise/enterprise.css": {
+    "sha256": "463dc1a0bf89b4d34ced093a955164e7d188da63a409c08cf56b23aef112b50b",
+    "lines": 70
   }
 }
