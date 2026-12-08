@@ -186,7 +186,7 @@
       "zoneId": "Z002",
       "status": "Active",
       "address": "22 Main Road, Mangalore",
-      "password": "demo-only",
+      "password": "Jayyy@123",
       "zoneName": "Mangalore South"
     },
     {
@@ -390466,7 +390466,14 @@
       "highConsumptionMultiplier": 1.5,
       "outageMinutes": 30,
       "language": "en-IN",
-      "currency": "INR"
+      "currency": "INR",
+      "highConsumption": 20,
+      "lowConsumption": 10,
+      "abnormalFrequency": 8,
+      "inactiveDuration": 30,
+      "emailNotifications": true,
+      "smsNotifications": true,
+      "dashboardNotifications": true
     },
     {
       "id": "ZS-Z003",
@@ -391155,6 +391162,15 @@
       "createdAt": "2026-12-06T13:00:49.438Z",
       "id": "4vm58m_ihJ4",
       "usedAt": "2026-12-06T13:01:12.010Z"
+    },
+    {
+      "userId": "C013",
+      "tokenHash": "2b8ddc07d74e72534b0e103203625dd1dd68e57a6b538fdacd4deeb7bed3a6e2",
+      "expiresAt": "2026-12-07T11:33:27.871Z",
+      "used": true,
+      "createdAt": "2026-12-07T11:03:27.873Z",
+      "id": "tDk-k8V3Lgg",
+      "usedAt": "2026-12-07T11:05:13.701Z"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
