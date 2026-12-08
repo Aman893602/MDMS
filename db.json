@@ -448808,7 +448808,14 @@
       "highConsumptionMultiplier": 1.5,
       "outageMinutes": 30,
       "language": "en-IN",
-      "currency": "INR"
+      "currency": "INR",
+      "highConsumption": 20,
+      "lowConsumption": 10,
+      "abnormalFrequency": 8,
+      "inactiveDuration": 30,
+      "emailNotifications": true,
+      "smsNotifications": true,
+      "dashboardNotifications": true
     },
     {
       "id": "ZS-Z003",
@@ -449472,6 +449479,32 @@
       "updatedAt": "2026-12-06T00:00:00"
     }
   ],
-  "passwordResetTokens": [],
+  "passwordResetTokens": [
+    {
+      "userId": "C002",
+      "tokenHash": "096b0edd5923a1f8f10e13ac53475f8b958247560bc022818728eba574e53642",
+      "expiresAt": "2026-12-06T13:24:51.858Z",
+      "used": false,
+      "createdAt": "2026-12-06T12:54:51.859Z",
+      "id": "dWkecKWFcmE"
+    },
+    {
+      "userId": "C002",
+      "tokenHash": "b7a9db3c11ff605a222625c4053aa0f3d8916a99b56e8979ceda2010a1703684",
+      "expiresAt": "2026-12-06T13:28:09.336Z",
+      "used": false,
+      "createdAt": "2026-12-06T12:58:09.337Z",
+      "id": "ruLN33WaZyc"
+    },
+    {
+      "userId": "C002",
+      "tokenHash": "569099adc16462688ac54f66bf9124f6cc40322b87b9210f4264654601989839",
+      "expiresAt": "2026-12-06T13:30:49.436Z",
+      "used": true,
+      "createdAt": "2026-12-06T13:00:49.438Z",
+      "id": "4vm58m_ihJ4",
+      "usedAt": "2026-12-06T13:01:12.010Z"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
