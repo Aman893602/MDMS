@@ -1,200 +1,105 @@
-# MDMS - Phase 1
+# MDMS — Phase 2
 
-A React + TypeScript meter management demo with end-user, zone-admin, and enterprise workspaces. JSON Server reads the mock database in `db.json`.
+React + TypeScript meter management with end-user, zone-admin and enterprise workspaces. JSON Server stores the assignment data in `db.json`; Express handles password-reset email and enterprise changes.
 
 ## Run locally
 
-Install dependencies with `npm ci`. Open two terminals in this folder:
+Use Node 24 for the included backend tests. Install dependencies with `npm ci`. If updating an existing checkout, stop the running servers and restart all three after pulling changes.
 
 ```sh
-# Terminal 1: mock API on port 3000
+# Run once after installing/pulling; keep JSON Server stopped during seeding.
+npm run prepare:phase2
+
+# Terminal 1 — data API, port 3000
 npm run server
-```
 
-```sh
-# Terminal 2: frontend (open the address printed by Vite)
+# Terminal 2 — enterprise + password-reset API, port 4000
+npm run auth-server
+
+# Terminal 3 — frontend
 npm run dev
 ```
 
-Open `/login` and choose a demo role. The enterprise dashboard is at `/enterprise/dashboard`. The role selector in the sidebar lets you change workspaces without real authentication.
+Open the Vite address, normally `http://localhost:5173/`, and sign in with an active enterprise account from your local `db.json`. All enterprise pages are in the left sidebar. To demonstrate another role, log out and sign in with that role's account.
 
-`npm run build` checks TypeScript and creates the production build. `npm run prepare:enterprise` regenerates the enterprise summaries and labels from the existing team fixtures. The prepared data is already in `db.json`; this command is needed only after changing the source fixture records.
+`npm run server` uses `scripts/start-database.mjs` to disable JSON Server's file watcher. The watcher can reload an older file during closely spaced API writes. API changes still save to `db.json`. Stop the database server before manually editing or seeding the file, then restart it. Do not run two database servers against the same file.
+
+## Email and map configuration
+
+Copy `.env.example` to `.env` only if you do not already have a configured `.env`. Keep this file local and never commit credentials. The SMTP transport uses STARTTLS, normally on port 587. Restart the auth server after changing SMTP settings. An Ethereal account captures test mail for preview; it does not deliver to a real recipient's inbox. The auth-server terminal prints the Ethereal preview URL after sending a message.
+
+Creating a zone sends credentials for its new administrator. If email fails, the enterprise API rolls back the new records and reports the error. Password reset uses a 30-minute hashed token; the existing reset API rejects used and expired tokens.
+
+The Google Map needs the trainer's key in `VITE_GOOGLE_MAPS_API_KEY`. Without it, the dashboard shows an explanation and the usable zone cards. Once supplied, enable Maps JavaScript API, restrict the key to the required API and website URLs, and restart Vite. Advanced markers use `DEMO_MAP_ID` for development; a real map ID can be set in `VITE_GOOGLE_MAPS_MAP_ID`. See the [Google Maps setup documentation](https://developers.google.com/maps/documentation/javascript/advanced-markers/start).
 
 ## Member 3: Enterprise & Integration
 
-| Page                   | Route                       | What to demonstrate                                                      |
-| ---------------------- | --------------------------- | ------------------------------------------------------------------------ |
-| Dashboard              | `/enterprise/dashboard`     | Zone and meter totals, open critical alerts, average monthly consumption |
-| Zone Management        | `/enterprise/zones`         | Search, sort, status filter, Add/Edit form validation                    |
-| Zone details           | `/enterprise/zones/:zoneId` | Summary cards, meter and user tabs for one zone                          |
-| Meter Management       | `/enterprise/meters`        | Zone/status filters, shared meter table, details and edit preview        |
-| User & Role Management | `/enterprise/users`         | Admin/Consumer tabs, search, status chart with year selector             |
-| Reports & Analytics    | `/enterprise/reports`       | Grouped bar chart and totals for 3, 6, or 12 months                      |
-| Alerts                 | `/enterprise/alerts`        | Zone, severity and status filters                                        |
-| Audit Logs             | `/enterprise/audit-logs`    | User-name, result and date filters                                       |
-| Enterprise Settings    | `/enterprise/settings`      | Loaded defaults and form validation                                      |
+| Screen | Route | Implemented behavior |
+| --- | --- | --- |
+| Dashboard | `/enterprise/dashboard` | Live active-zone/meter counts, open critical alerts, reading-based chart, zone map when configured |
+| Zone Management | `/enterprise/zones` | Search/filter/sort/pagination, create zone plus new administrator and email, edit, activate/deactivate |
+| Zone details | `/enterprise/zones/:zoneId` | Live counts and API-filtered meter/user tabs for the selected zone |
+| Meter Management | `/enterprise/meters` | Edit installation details and activate/deactivate; one existing customer and zone are preserved |
+| User & Role Management | `/enterprise/users` | Admin/consumer tabs, edit accounts, activate/deactivate, yearly active/inactive counts |
+| Reports & Analytics | `/enterprise/reports` | Day/week/month/year totals calculated from `hourlyReadings` |
+| Alerts | `/enterprise/alerts` | API search, zone/severity/status filters, sorting and pagination |
+| Audit Logs | `/enterprise/audit-logs` | Enterprise mutation records, actor/result/date filters, all matching entries exported to CSV or PDF |
+| Enterprise Settings | `/enterprise/settings` | Persist policy values, localisation and notification defaults |
+| Header and profile | `/profile` | Latest notifications, real unread count, mark one/all read, saved profile/password/preferences |
 
-The foundation also includes shared navigation, a responsive sidebar, a remembered light/dark theme, authentication form previews, shared profile/settings, lazy-loaded routes, 404/error screens, `/maintenance`, and `/access-denied`.
+Enterprise forms validate input, disable their fields while saving, show success/error feedback and reload the current table after success. Customer creation stays in the zone member's module; there is no enterprise Add Customer button. The Phase 1 role switcher was removed. Protected URLs return to the requested page after login. The zone workspace uses the signed-in administrator's assigned zone rather than a demo zone selector.
 
-## Explain the code in four steps
+## Explain the flow with the UI
 
-1. **Database:** `db.json` stores users, zones, meters, alerts, logs, settings, and chart series. JSON Server exposes these as URLs, such as `/zones`.
-2. **Services:** `src/features/enterprise/services/enterpriseService.ts` contains typed GET functions that use the team's single Axios instance in `src/services/http.ts`.
-3. **Routes:** `src/app/routes.tsx` connects each URL to a page. A page's `loader` calls the services before displaying the page. React Router also handles loading and error screens.
-4. **Pages:** Each file in `src/features/enterprise/pages` uses `useLoaderData` to read its loader result and renders shared cards, tables, forms, or Recharts charts.
+1. **Navigation:** `src/shared/layout/navigation.ts` defines sidebar links and Lucide icons. `src/app/routes.tsx` maps URLs to pages and guards loaders before fetching protected data.
+2. **Reading:** A table page's loader calls `src/features/enterprise/services/enterpriseService.ts`. Ordinary table reads go to JSON Server on port 3000. Enriched zone counts and analytics go through Express on port 4000. URL parameters carry search, filters, sort and page number.
+3. **Saving:** A form collects values with `FormData` and calls `saveEnterprise`. `useSave` controls busy/error/success state and asks React Router to revalidate the page after success.
+4. **Validation and storage:** `server/routes/enterpriseRoutes.js` validates the active enterprise actor, email uniqueness, required fields and ownership. It sends POST/PATCH requests to JSON Server, which persists them in `db.json`.
+5. **Related records:** Zone creation first uses the ID returned by JSON Server, then creates an administrator assigned to that zone, and links the returned administrator ID back to the zone. It records audit entries, creates a notification and sends credentials email.
+6. **Audit trail:** Successful enterprise zone, meter, user, settings and enterprise profile/password changes append entries to `auditLogs`. Failed multi-record operations attempt compensating rollback; this is a demo substitute for database transactions.
+7. **Charts:** `server/services/enterpriseAnalytics.js` contains pure calculations. It sums each hourly record's `units`, associates its meter with a zone, and groups by hour/day/week/month. It does not use the old enterprise chart snapshots or cumulative meter readings.
 
-Example: Opening Zone Management runs its loader, which calls `getZonePage`. Axios requests `/zones?_page=1&_per_page=8&_sort=name`. JSON Server returns the page and total count; `DataTable` displays them.
+Example: **Zones → Actions → Edit → Save zone** calls `saveEnterprise('/zones/<id>', values)`. Express validates the fields, patches the zone and related display names, and adds an audit entry. The form closes and React Router fetches the updated table. Refreshing the browser keeps the change because JSON Server saved it to disk.
 
-Filters are stored in the browser URL. Submitting filters, changing sort, or moving between pages updates that URL and reloads the table through JSON Server. Filtering and pagination happen on the server for the enterprise tables and shared zone meter table.
+## Rules used in this implementation
 
-## Shared components
+- Deactivating a zone deactivates its active meters. The confirmation includes total and affected active-meter counts. Reactivating the zone leaves those meters inactive until explicitly reactivated. Accounts assigned to an inactive zone cannot log in.
+- A meter's customer and zone assignments stay fixed in enterprise edit forms. The API checks that all owner ID fields agree and that the owner belongs to the meter's zone. Activating a meter requires an active owner and zone.
+- User email addresses are unique, ignoring case. Enterprise administrators cannot deactivate their own account. Status changes retain creation/deactivation dates and a history for yearly statistics.
+- Day has 24 hourly buckets; week is Monday–Sunday; month has groups 1–7, 8–14, 15–21, 22–28 and 29–31; year has 12 months. No recorded reading means zero in that bucket, not proof of zero real-world usage.
+- The user chart counts accounts existing at the selected year-end, or today for the current year. Status history preserves an earlier year's result after a later reactivation.
+- Audit exports include every matching row across pages, using the same filters/sort as the table. Date filters use UTC day boundaries. CSV supports Unicode and neutralises spreadsheet formula prefixes. The PDF uses built-in fonts; use CSV for names requiring non-Latin font support.
+- Enterprise policy values are saved configuration. Automatic retention deletion, inactivity logout, translations, SMS delivery and automatic alert generation are not enabled by these fields.
 
-- `src/shared/layout/AppLayout.tsx`: one header/sidebar layout for all three roles.
-- `src/shared/layout/navigation.ts`: role-specific menus and demo-user IDs.
-- `src/shared/components/DataTable.tsx`: table rendering, sorting controls, and pagination.
-- `src/shared/components/MeterTable.tsx`: the same meter table in zone and enterprise views; `showZone` adds the enterprise zone column.
-- `StatCard`, `PageHeader`, `StatusBadge`, `TableFilters`, and `Modal`: reusable UI pieces.
-- `src/shared/styles/workspace.css`: shared styling, responsive layout, and theme variables.
+## Seed data
 
-## Two-minute enterprise demo
+`scripts/prepare-phase2-data.mjs` adds missing coordinates, user creation/deactivation dates, account status history, one enterprise notification per enterprise administrator and three calendar months of hourly sample data for one existing meter per zone. It preserves existing passwords, readings, coordinates and records, and can be rerun without duplicates. Additional runs on later dates add missing sample hours. These readings and legacy account dates are synthetic demonstration fixtures.
 
-1. Choose **Enterprise admin** on the login page. Explain that this role sees all zones.
-2. Show the dashboard totals and consumption chart. Critical alerts count only open critical alerts; consumption is the average of the 12 stored monthly totals for each zone.
-3. Open **Zone Management**, search a zone, and open its details. Switch between its meters and users.
-4. Open **Meter Management**, choose a zone, apply filters, and move to the next page. Explain that the zone member uses this same table without the zone column.
-5. Open **User & Role Management** and switch between Admins and Consumers. Change the year of the mock status snapshot.
-6. Show the report period filter, alert filters, and audit-log date filter.
-7. Open Settings, change a value, and validate it. Explain that Phase 1 validates forms but never saves changes.
-8. Toggle the theme, refresh to show it is remembered, and use the role selector to demonstrate the integrated team project.
+The old `prepare:enterprise` command remains for Phase 1 fixtures; enterprise charts no longer read its snapshot collections. Prefer `prepare:phase2` for this phase.
 
-A short explanation: "My module gives the enterprise administrator a view across all zones. Each route loads data from JSON Server through a typed service function. Shared components display that data consistently. Filters and pagination go back to the server. This phase is read-only, so forms validate input without modifying the database."
+## Verification and remaining boundaries
 
-## Phase 1 boundaries
+```sh
+npm run lint
+npm run build
+npm run test:server
+```
 
-There is no real login, role enforcement, email sending, payment processing, or data editing. Role switching and authentication screens are demo navigation. Validation messages state that nothing was saved. Settings are loaded from JSON Server; only the theme and demo-role preference are remembered locally.
+The backend tests use isolated HTTP databases and captured email. They cover reset token expiry/reuse, enterprise permissions, account creation, duplicate emails, failed-email rollback, failed-audit rollback, status changes, ownership, settings, password verification, period boundaries, aggregation and idempotent seeding. Browser checks additionally cover real JSON Server persistence, protected login, forms, notifications, charts and CSV/PDF downloads using a database copy.
 
-`scripts/prepare-enterprise-data.mjs` enriches the existing fixtures with names/counts and enterprise chart summaries. Yearly user-status records are mock snapshots; the latest snapshot matches current user statuses. The earlier snapshot is demonstration data. Data summaries are generated at development time because this phase is read-only.
+Google Maps still needs a supplied key and a live rendering check. Captured-email tests do not prove delivery through your actual Ethereal account: separately create a disposable zone/admin and inspect its captured credentials, and complete a password-reset round trip for a disposable account.
 
-The existing end-user and zone modules were contributed by teammates. Some of their original pages still have lint warnings/errors and older client-side filtering; these remain follow-up team tasks. Enterprise pages and the shared zone meter table use server queries.
+This remains an assignment demo. Login compares plaintext fixture passwords and stores a session in localStorage. The enterprise API verifies the active role using the supplied `X-User-Id`, which is not a signed session, and JSON Server remains directly accessible. A production version needs backend login, hashed passwords, signed sessions, authorization on every data endpoint, database transactions and atomic reset-token consumption. Automatic auditing here covers enterprise API mutations; teammate user-creation/edit paths must also record account dates/status history and audit events when integrating their Phase 2 work.
+
+## Suggested presentation demo
+
+1. Sign in as enterprise and show active counts, critical alerts and the four chart periods.
+2. Create a test zone and administrator; show the captured Ethereal email when SMTP is configured.
+3. Edit the zone, refresh to prove persistence, and explain the deactivation confirmation.
+4. Edit an existing meter and user; deactivate/reactivate the user.
+5. Filter the audit log and export CSV/PDF to show the recorded actions.
+6. Change an enterprise setting and a personal notification preference, refresh, and show both remain saved.
 
 ## Git workflow
 
-Work on `feature/enterprise`, review `git diff`, commit the changes, and open a PR to `main`. A teammate should review the PR before merging. Do not commit `node_modules` or `dist`.
-
-
-## Forgot Password & Reset Password Module
-
-### Overview
-Implemented a complete Forgot Password and Reset Password functionality for the MDMS application using **React, Node.js, Express.js, Nodemailer, and Ethereal Email**.
-
-This module allows users to securely request a password reset through their registered email address and update their password using a time-limited reset link.
-
-### Features
-
-- **Forgot Password:** Users can request a password reset by entering their registered email address.
-- **Email Integration:** Password reset emails are sent using Nodemailer with Ethereal SMTP for testing.
-- **Secure Token Generation:** Generates a cryptographically secure random reset token using Node.js `crypto`.
-- **Token Hashing:** Stores only the SHA-256 hash of the reset token in the database instead of storing the original token.
-- **Token Expiration:** Reset links are valid for 30 minutes.
-- **One-Time Usage:** Reset tokens can only be used once.
-- **Password Validation:** Validates the new password on the backend before updating it.
-- **Password Update:** Updates the user's password through the authentication API.
-- **Generic Response:** Does not reveal whether an email address is registered in the system.
-
-### Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| React + TypeScript | Frontend interface |
-| Node.js | Backend runtime |
-| Express.js | Authentication REST APIs |
-| Nodemailer | Email sending |
-| Ethereal Email | SMTP email testing |
-| JSON Server | User and reset-token storage |
-| Node.js Crypto | Secure token generation and SHA-256 hashing |
-| dotenv | Environment variable management |
-
-### Application Workflow
-
-1. User navigates to the Forgot Password page.
-2. User enters their registered email address.
-3. React sends a POST request to the Express authentication server.
-4. The backend verifies the email address against the users database.
-5. A secure random reset token is generated.
-6. The SHA-256 hash of the token, user ID, expiration time, and usage status are stored in JSON Server.
-7. Nodemailer sends an email containing the password reset link.
-8. User opens the reset link and enters a new password.
-9. The backend hashes the received token and validates its existence, expiration, and usage status.
-10. If valid, the user's password is updated and the reset token is marked as used.
-11. User is redirected to the Login page.
-
-### API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/forgot-password` | Generates a reset token and sends a password reset email |
-| POST | `/api/auth/reset-password` | Validates the reset token and updates the password |
-| GET | `/test-email` | Sends a test email to verify SMTP configuration |
-
-### Backend Configuration
-
-The authentication server uses environment variables stored in the root `.env` file.
-
-```env
-AUTH_PORT=4000
-
-SMTP_HOST=smtp.ethereal.email
-SMTP_PORT=587
-SMTP_USER=your_ethereal_email
-SMTP_PASS=your_ethereal_password
-SMTP_FROM="MDMS Support <your_ethereal_email>"
-
-FRONTEND_URL=http://localhost:5173
-```
-
-**Note:** Never commit the `.env` file or expose SMTP credentials in the frontend or public repository.
-
-### Project Setup
-
-Install the required backend dependencies:
-
-```bash
-npm install express nodemailer cors dotenv
-```
-
-Start the authentication server:
-
-```bash
-npm run auth-server
-```
-
-Start the JSON Server:
-
-```bash
-npm run server
-```
-
-Start the React development server:
-
-```bash
-npm run dev
-```
-
-### Testing Email Integration
-
-To verify the email configuration, open:
-
-```text
-http://localhost:4000/test-email
-```
-
-Ethereal Email allows developers to inspect test emails without delivering them to real email inboxes.
-
-### Security Considerations
-
-- Reset tokens are generated using cryptographically secure random bytes.
-- Only SHA-256 token hashes are stored in the database.
-- Reset links expire after 30 minutes.
-- Reset tokens cannot be reused after successful password reset.
-- SMTP credentials are maintained in environment variables.
-- The current training implementation stores passwords in the existing demo database format. Production deployment requires secure password hashing using bcrypt or Argon2, along with additional security controls.
+Review `git diff`, commit on your enterprise feature branch and open a PR for teammate review. Keep `.env`, `node_modules`, `dist` and local test database copies out of the PR. These changes do not automatically commit, push or merge anything.

@@ -19,6 +19,10 @@ export interface Zone {
   meterCount: number;
   customerCount: number;
   activeMeterCount: number;
+  latitude?: number;
+  longitude?: number;
+  activeUserCount?: number;
+  criticalAlertCount?: number;
 }
 export interface User {
   id: string;
@@ -63,6 +67,16 @@ export interface UserStatistics {
   year: string;
   active: number;
   inactive: number;
+}
+export type Period = 'day' | 'week' | 'month' | 'year';
+export interface ConsumptionReport {
+  period: Period;
+  date: string;
+  from: string;
+  to: string;
+  readingCount: number;
+  rows: Array<{ name: string } & Record<string, string | number>>;
+  totals: { id: string; name: string; units: number }[];
 }
 export interface EnterpriseSettings {
   id: string;

@@ -1,5 +1,6 @@
 
 import API from "../../../services/http";
+import { saveEnterprise } from '../../enterprise/services/enterpriseService';
 
 export interface Profile {
   id: string;
@@ -36,6 +37,11 @@ export async function updateProfile(
   userId: string,
   profileData: UpdateProfileData
 ): Promise<Profile> {
+  const session = JSON.parse(localStorage.getItem('mdms.session') || '{}');
+  if (session.role === 'enterprise') {
+    const current = await getProfile(userId);
+    return saveEnterprise(`/users/${userId}`, { ...profileData, email: current.email });
+  }
   const response = await API.patch<Profile>(
     `/users/${userId}`,
     profileData
@@ -50,6 +56,11 @@ export async function changePassword(
   currentPassword: string,
   newPassword: string
 ): Promise<void> {
+  const session = JSON.parse(localStorage.getItem('mdms.session') || '{}');
+  if (session.role === 'enterprise') {
+    await saveEnterprise('/password', { currentPassword, newPassword });
+    return;
+  }
   // Fetch existing customer record
   const response = await API.get<{ password: string }>(
     `/users/${userId}`

@@ -1,6 +1,6 @@
 
 import type { ComponentType } from 'react';
-import { createBrowserRouter, Navigate, type LoaderFunction } from 'react-router-dom';
+import { createBrowserRouter, Navigate, redirect, type LoaderFunction } from 'react-router-dom';
 
 import AppLayout from '../shared/layout/AppLayout';
 import ZoneAdminLayout from '../features/zone/components/ZoneAdminLayout';
@@ -12,7 +12,17 @@ import { ErrorPage, Loader, UtilityPage } from '../shared/pages/UtilityPages';
 function page(load: () => Promise<{ default: ComponentType; loader?: LoaderFunction }>) {
   return async () => {
     const { default: Component, loader } = await load();
-    return { Component, loader };
+    const guardedLoader: LoaderFunction = async args => {
+      const url = new URL(args.request.url);
+      let session;
+      try { session = JSON.parse(localStorage.getItem('mdms.session') || 'null'); } catch { session = null; }
+      // Loaders run before route elements, so guard API requests as well as the UI.
+      if (!session?.id || !session?.role) throw redirect(`/login?next=${encodeURIComponent(url.pathname + url.search)}`);
+      const requiredRole = url.pathname.split('/')[1];
+      if (['enterprise', 'zone', 'user'].includes(requiredRole) && session.role !== requiredRole) throw redirect('/access-denied');
+      return loader ? loader(args) : null;
+    };
+    return { Component, loader: guardedLoader };
   };
 }
 

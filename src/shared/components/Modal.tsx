@@ -20,7 +20,7 @@ export default function Modal({
       ref={dialog}
       className="mdms-modal"
       aria-labelledby="mdms-modal-title"
-      onCancel={onClose}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

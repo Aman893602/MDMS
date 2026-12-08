@@ -1,39 +1,36 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { getAdmins, getZonePage, tableQuery } from '../services/enterpriseService';
+import { getZonePage, tableQuery, saveEnterprise } from '../services/enterpriseService';
 import type { Zone } from '../types/enterprise';
 import PageHeader from '../../../shared/components/PageHeader';
 import DataTable from '../../../shared/components/DataTable';
 import StatusBadge from '../../../shared/components/StatusBadge';
 import TableFilters from '../../../shared/components/TableFilters';
 import Modal from '../../../shared/components/Modal';
+import Feedback from '../../../shared/components/Feedback';
+import useSave from '../hooks/useSave';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const query = tableQuery(url, 'name', ['name', 'id', 'meterCount', 'status']);
   if (url.searchParams.get('status')) query.status = url.searchParams.get('status')!;
-  const [zones, admins] = await Promise.all([
-    getZonePage(query, request.signal),
-    getAdmins(request.signal),
-  ]);
-  return { zones, admins };
+  return { zones: await getZonePage(query, request.signal) };
 }
 
 export default function Zones() {
-  const { zones, admins } = useLoaderData<typeof loader>();
+  const { zones } = useLoaderData<typeof loader>();
   const [search] = useSearchParams();
   const [formZone, setFormZone] = useState<Zone | 'new' | null>(null);
   const [statusZone, setStatusZone] = useState<Zone | null>(null);
-  const [notice, setNotice] = useState('');
+  const save = useSave();
   const selected = formZone && formZone !== 'new' ? formZone : undefined;
 
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     if (!String(values.get('name')).trim() || !String(values.get('location')).trim()) return;
-    setFormZone(null);
-    setNotice('Zone details are valid. Phase 1 is read-only, so no changes were saved.');
+    void save.run(() => saveEnterprise(selected ? `/zones/${selected.id}` : '/zones', Object.fromEntries(values), !selected), selected ? 'Zone saved.' : 'Zone and administrator created. Credentials email sent.', () => setFormZone(null));
   }
 
   return (
@@ -42,17 +39,13 @@ export default function Zones() {
         title="Zone Management"
         subtitle="View service areas, assigned administrators, and meter coverage."
         action={
-          <button className="mdms-primary" onClick={() => setFormZone('new')}>
+          <button className="mdms-primary" onClick={() => { save.clear(); setFormZone('new'); }}>
             <Plus size={17} />
             Add zone
           </button>
         }
       />
-      {notice && (
-        <p className="mdms-notice" role="status">
-          {notice}
-        </p>
-      )}
+      {!formZone && !statusZone && <Feedback message={save.message} onClose={save.clear} />}
       <TableFilters placeholder="Search zone name">
         <label>
           Status
@@ -102,8 +95,8 @@ export default function Zones() {
                   <Link className="mdms-menu-link" to={`/enterprise/zones/${zone.id}`}>
                     View details
                   </Link>
-                  <button onClick={() => setFormZone(zone)}>Edit</button>
-                  <button onClick={() => setStatusZone(zone)}>
+                  <button onClick={() => { save.clear(); setFormZone(zone); }}>Edit</button>
+                  <button onClick={() => { save.clear(); setStatusZone(zone); }}>
                     {zone.status === 'Active' ? 'Deactivate' : 'Activate'}
                   </button>
                 </div>
@@ -115,9 +108,9 @@ export default function Zones() {
       {formZone && (
         <Modal
           title={selected ? `Edit ${selected.name}` : 'Add zone'}
-          onClose={() => setFormZone(null)}
+          onClose={() => { if (!save.busy) setFormZone(null); }}
         >
-          <form className="mdms-form" onSubmit={validate}>
+          <Feedback message={save.message} /><form className="mdms-form" onSubmit={validate}><fieldset className="mdms-form" disabled={save.busy}>
             <label>
               Zone name
               <input
@@ -128,21 +121,16 @@ export default function Zones() {
                 defaultValue={selected?.name}
               />
             </label>
-            <label>
-              Assigned administrator
-              <select name="adminId" required defaultValue={selected?.adminId ?? ''}>
-                <option value="" disabled>
-                  Select administrator
-                </option>
-                {admins
-                  .filter((user) => user.role === 'ZoneAdmin')
-                  .map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {user.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            {selected ? <p className="mdms-note">Administrator: {selected.adminName}. Edit this account in User & Role Management.</p> : <>
+              <label>Administrator name<input name="adminName" required minLength={2} /></label>
+              <label>Administrator email<input name="adminEmail" type="email" required /></label>
+              <label>Administrator phone<input name="adminPhone" type="tel" required pattern="\+?[0-9\-\s]{10,18}" /></label>
+              <p className="mdms-note">A new administrator account will be created. Login credentials will be sent by email.</p>
+            </>}
+            <div className="mdms-form-grid">
+              <label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90" required defaultValue={selected?.latitude} /></label>
+              <label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180" required defaultValue={selected?.longitude} /></label>
+            </div>
             <div className="mdms-form-grid">
               <label>
                 Location
@@ -175,40 +163,39 @@ export default function Zones() {
               />
             </label>
             <p className="mdms-note">
-              Validate the form to preview this action. Data is not saved in Phase 1.
+              Coordinates place this service area on the enterprise map.
             </p>
             <div className="mdms-form-actions">
               <button type="button" className="mdms-button" onClick={() => setFormZone(null)}>
                 Cancel
               </button>
               <button className="mdms-primary" type="submit">
-                Validate details
+                {save.busy ? 'Saving...' : 'Save zone'}
               </button>
             </div>
-          </form>
+          </fieldset></form>
         </Modal>
       )}
       {statusZone && (
         <Modal
           title={`${statusZone.status === 'Active' ? 'Deactivate' : 'Activate'} zone`}
-          onClose={() => setStatusZone(null)}
+          onClose={() => { if (!save.busy) setStatusZone(null); }}
         >
           <p>
             Review the status change for <strong>{statusZone.name}</strong>.
           </p>
-          <p className="mdms-note">This preview will not change the database.</p>
+          <p className="mdms-note">{statusZone.status === 'Active' ? `This zone has ${statusZone.meterCount} meters. Its ${statusZone.activeMeterCount} active meters will be deactivated. Reactivate meters individually after reactivating the zone.` : 'Meters remain inactive until you activate them individually.'}</p>
+          <Feedback message={save.message} />
           <div className="mdms-form-actions">
-            <button className="mdms-button" onClick={() => setStatusZone(null)}>
+            <button className="mdms-button" disabled={save.busy} onClick={() => setStatusZone(null)}>
               Cancel
             </button>
             <button
               className="mdms-primary"
-              onClick={() => {
-                setNotice(`Status change for ${statusZone.name} validated. No changes were saved.`);
-                setStatusZone(null);
-              }}
+              disabled={save.busy}
+              onClick={() => void save.run(() => saveEnterprise(`/zones/${statusZone.id}`, { status: statusZone.status === 'Active' ? 'Inactive' : 'Active' }), 'Zone status saved.', () => setStatusZone(null))}
             >
-              Confirm preview
+              {save.busy ? 'Saving...' : 'Confirm status change'}
             </button>
           </div>
         </Modal>

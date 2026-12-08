@@ -230,7 +230,7 @@ const Alerts = () => {
       setPreferencesSuccess("");
 
       const updated = await updateNotificationPreferences(
-        preferences.id,
+        preferences,
         {
           emailEnabled: preferences.emailEnabled,
           smsEnabled: preferences.smsEnabled,

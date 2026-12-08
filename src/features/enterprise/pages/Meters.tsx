@@ -12,6 +12,7 @@ import TableFilters from '../../../shared/components/TableFilters';
 import type { Meter } from '../../../shared/types/meter';
 import MeterDialog from '../components/MeterDialog';
 import ZoneChart from '../components/ZoneChart';
+import Feedback from '../../../shared/components/Feedback';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
@@ -35,6 +36,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function Meters() {
   const { meters, zones, consumption } = useLoaderData<typeof loader>();
   const [search] = useSearchParams();
+  const [saved, setSaved] = useState(false);
   const [dialog, setDialog] = useState<{ meter: Meter; mode: 'view' | 'edit' | 'status' } | null>(
     null,
   );
@@ -47,6 +49,7 @@ export default function Meters() {
         title="Meter Management"
         subtitle="Inspect meters and their owners across every service zone."
       />
+      {saved && <Feedback message={{ text: 'Meter changes saved.', error: false }} onClose={() => setSaved(false)} />}
       <TableFilters placeholder="Search owner name">
         <label>
           Zone
@@ -82,10 +85,10 @@ export default function Meters() {
       />
       <ZoneChart
         title="Consumption by zone"
-        subtitle="Average monthly consumption · All meters in the selected zone · kWh"
+        subtitle="Current month consumption · All meters in the selected zone · kWh"
         data={chart.map((zone) => ({ name: zone.name, units: zone.averageMonthlyConsumption }))}
       />
-      {dialog && <MeterDialog {...dialog} onClose={() => setDialog(null)} />}
+      {dialog && <MeterDialog {...dialog} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); setSaved(true); }} />}
     </div>
   );
 }
