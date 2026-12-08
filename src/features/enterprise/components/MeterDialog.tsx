@@ -1,28 +1,34 @@
-import { useState, type FormEvent } from 'react';
+import { type FormEvent } from 'react';
 import type { Meter } from '../../../shared/types/meter';
 import Modal from '../../../shared/components/Modal';
 import StatusBadge from '../../../shared/components/StatusBadge';
+import Feedback from '../../../shared/components/Feedback';
+import useSave from '../hooks/useSave';
+import { saveEnterprise } from '../services/enterpriseService';
 
 export default function MeterDialog({
   meter,
   mode,
   onClose,
+  onSaved,
 }: {
   meter: Meter;
   mode: 'view' | 'edit' | 'status';
   onClose: () => void;
+  onSaved: () => void;
 }) {
-  const [notice, setNotice] = useState('');
+  const save = useSave();
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice('Meter details are valid. No changes were saved in this read-only demo.');
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    void save.run(() => saveEnterprise(`/meters/${meter.id}`, values), 'Meter saved.', onSaved);
   }
   return (
     <Modal
       title={`${mode === 'edit' ? 'Edit' : mode === 'status' ? 'Change status of' : 'Meter'} ${
         meter.id
       }`}
-      onClose={onClose}
+      onClose={() => { if (!save.busy) onClose(); }}
     >
       {mode === 'view' && (
         <>
@@ -46,19 +52,19 @@ export default function MeterDialog({
         </>
       )}
       {mode === 'edit' && (
-        <form className="mdms-form" onSubmit={validate}>
+        <form className="mdms-form" onSubmit={validate}><fieldset className="mdms-form" disabled={save.busy}>
           <label>
             Meter number
-            <input required defaultValue={meter.meterNumber} />
+            <input name="meterNumber" required defaultValue={meter.meterNumber} />
           </label>
           <label>
             Installation address
-            <input required pattern=".*\S.*" defaultValue={meter.address} />
+            <input name="address" required pattern=".*\S.*" defaultValue={meter.address} />
           </label>
           <div className="mdms-form-grid">
             <label>
               Tariff category
-              <select defaultValue={meter.tariffCategory}>
+              <select name="tariffCategory" defaultValue={meter.tariffCategory}>
                 {Array.from(
                   new Set([meter.tariffCategory, 'Residential', 'Commercial', 'Industrial']),
                 ).map((value) => (
@@ -68,39 +74,35 @@ export default function MeterDialog({
             </label>
             <label>
               Installed date
-              <input type="date" required defaultValue={meter.installedDate} />
+              <input name="installedDate" type="date" required defaultValue={meter.installedDate} />
             </label>
           </div>
           <p className="mdms-note">
             The meter remains assigned to {meter.ownerName} in {meter.zoneName}.
           </p>
           <button className="mdms-primary" type="submit">
-            Validate details
+            {save.busy ? 'Saving...' : 'Save meter'}
           </button>
-        </form>
+        </fieldset></form>
       )}
       {mode === 'status' && (
         <>
           <p>
-            Preview changing this meter from {meter.status} to{' '}
+            Change this meter from {meter.status} to{' '}
             {meter.status === 'Active' ? 'Inactive' : 'Active'}.
           </p>
-          <p className="mdms-note">Phase 1 does not save status changes.</p>
+          <p className="mdms-note">The status change will be saved and recorded in the audit log.</p>
           <div className="mdms-form-actions">
             <button
               className="mdms-primary"
-              onClick={() => setNotice('Status change validated. No changes were saved.')}
+              disabled={save.busy} onClick={() => void save.run(() => saveEnterprise(`/meters/${meter.id}`, { status: meter.status === 'Active' ? 'Inactive' : 'Active' }), 'Meter status saved.', onSaved)}
             >
-              Confirm preview
+              {save.busy ? 'Saving...' : 'Confirm status change'}
             </button>
           </div>
         </>
       )}
-      {notice && (
-        <p className="mdms-notice" role="status">
-          {notice}
-        </p>
-      )}
+      <Feedback message={save.message} />
     </Modal>
   );
 }

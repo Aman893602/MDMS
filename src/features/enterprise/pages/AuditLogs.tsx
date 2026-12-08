@@ -1,30 +1,36 @@
 import { useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router-dom';
-import { getAuditPage, tableQuery } from '../services/enterpriseService';
+import { getAuditPage } from '../services/enterpriseService';
+import { useState } from 'react';
+import { auditQuery, exportAudit } from '../services/auditExport';
+import Feedback from '../../../shared/components/Feedback';
 import PageHeader from '../../../shared/components/PageHeader';
 import DataTable from '../../../shared/components/DataTable';
 import TableFilters from '../../../shared/components/TableFilters';
 import StatusBadge from '../../../shared/components/StatusBadge';
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const url = new URL(request.url);
-  const query = tableQuery(url, 'actorName', ['timestamp', 'id', 'actorName', 'action', 'result']);
-  if (!url.searchParams.has('sort')) query._sort = '-timestamp';
-  if (url.searchParams.get('result')) query.result = url.searchParams.get('result')!;
-  if (url.searchParams.get('from'))
-    query['timestamp:gte'] = `${url.searchParams.get('from')}T00:00:00`;
-  if (url.searchParams.get('to')) query['timestamp:lte'] = `${url.searchParams.get('to')}T23:59:59`;
-  return getAuditPage(query, request.signal);
+  return getAuditPage(auditQuery(new URL(request.url)), request.signal);
 }
 
 export default function AuditLogs() {
   const logs = useLoaderData<typeof loader>();
   const [search] = useSearchParams();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  async function download(format: 'csv' | 'pdf') {
+    setBusy(true); setMessage(null);
+    try { const count = await exportAudit(new URL(window.location.href), format); setMessage({ text: `${count} matching entries exported.`, error: false }); }
+    catch (error) { setMessage({ text: error instanceof Error ? error.message : 'Export failed.', error: true }); }
+    finally { setBusy(false); }
+  }
   return (
     <div className="mdms-page">
       <PageHeader
         title="Audit Logs"
+        action={<div className="mdms-form-actions"><button className="mdms-button" disabled={busy} onClick={() => void download('csv')}>Export CSV</button><button className="mdms-primary" disabled={busy} onClick={() => void download('pdf')}>{busy ? 'Exporting...' : 'Export PDF'}</button></div>}
         subtitle="A record of who performed an action, when it happened, and its result."
       />
+      <Feedback message={message} onClose={() => setMessage(null)} />
       <TableFilters placeholder="Filter by user name">
         <label>
           Status

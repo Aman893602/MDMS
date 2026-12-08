@@ -283,11 +283,10 @@ function Bills() {
   // Upcoming Payment Reminder
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const todayKey = today.toDateString();
   const todayTime = today.getTime();
 
-  const upcomingBill = useMemo(() => {
-    const pendingBills = bills
+  const upcomingBill =
+    bills
       .filter((bill) => {
         const dueDate = new Date(`${bill.dueDate}T00:00:00`);
 
@@ -297,10 +296,7 @@ function Bills() {
         (a, b) =>
           new Date(`${a.dueDate}T00:00:00`).getTime() -
           new Date(`${b.dueDate}T00:00:00`).getTime()
-      );
-
-    return pendingBills[0] || null;
-  }, [bills, todayKey, todayTime]);
+      )[0] ?? null;
 
   const daysRemaining = upcomingBill
     ? Math.round(

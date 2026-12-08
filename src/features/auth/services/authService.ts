@@ -66,6 +66,11 @@ export async function loginUser(
     throw new Error("Incorrect password. Please try again.");
   }
 
+  if (user.zoneId && user.role !== 'EnterpriseAdmin') {
+    const zone = await API.get<{ status: string }>(`/zones/${encodeURIComponent(user.zoneId)}`);
+    if (zone.data.status !== 'Active') throw new Error('Your zone is deactivated. Please contact the enterprise administrator.');
+  }
+
   return {
     id: user.id,
     name: user.name,

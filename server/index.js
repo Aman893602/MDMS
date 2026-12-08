@@ -10,6 +10,7 @@ import {
 } from "./services/emailService.js";
 
 import authRoutes from "./routes/authRoutes.js";
+import enterpriseRoutes from "./routes/enterpriseRoutes.js";
 
 dotenv.config();
 
@@ -18,7 +19,7 @@ const PORT = process.env.AUTH_PORT || 4000;
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
   })
 );
 
@@ -55,6 +56,7 @@ app.get("/test-email", async (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/enterprise", enterpriseRoutes);
 
 app.listen(PORT, async () => {
   console.log(`MDMS Auth Server running at http://localhost:${PORT}`);

@@ -1,0 +1,69 @@
+/* Compact sizing applies only inside the enterprise workspace. */
+.mdms-content.mdms-role-enterprise {
+  padding: 20px 24px 28px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.mdms-role-enterprise .mdms-page { gap: 16px; }
+.mdms-role-enterprise .mdms-page-header { gap: 12px; }
+.mdms-role-enterprise .mdms-page-header h1 { font-size: 24px; margin: 3px 0 5px; letter-spacing: -0.5px; }
+.mdms-role-enterprise .mdms-page-header p:not(.mdms-eyebrow) { font-size: 13px; line-height: 1.45; }
+.mdms-role-enterprise .mdms-eyebrow { font-size: 10px; letter-spacing: 1.2px; }
+.mdms-role-enterprise .mdms-stats { gap: 12px; }
+.mdms-role-enterprise .mdms-stat { padding: 14px 16px; }
+.mdms-role-enterprise .mdms-stat p { font-size: 13px; }
+.mdms-role-enterprise .mdms-stat strong { font-size: 27px; margin: 5px 0; }
+.mdms-role-enterprise .mdms-stat-icon { padding: 8px; }
+.mdms-role-enterprise .mdms-stat-icon svg { width: 19px; height: 19px; }
+.mdms-role-enterprise .mdms-card { padding: 16px; }
+.mdms-role-enterprise .mdms-card-heading { gap: 4px; margin-bottom: 10px; }
+.mdms-role-enterprise .mdms-card h2 { font-size: 16px; }
+.mdms-role-enterprise .mdms-card p { font-size: 13px; line-height: 1.45; }
+.mdms-role-enterprise .mdms-two-columns { gap: 16px; align-items: start; }
+.mdms-role-enterprise .mdms-chart { height: 260px; font-size: 12px; }
+.mdms-role-enterprise .mdms-zone-map { height: 260px; }
+.mdms-role-enterprise .mdms-zone-grid { gap: 10px; }
+.mdms-role-enterprise .mdms-zone-tile { padding: 12px; gap: 7px; }
+.mdms-role-enterprise .mdms-alert-list { margin: 0 0 12px; }
+.mdms-role-enterprise .mdms-alert-list li { padding: 11px 0; gap: 5px; }
+.mdms-role-enterprise .mdms-alert-list strong { font-size: 13px; }
+.mdms-role-enterprise .mdms-badge { padding: 3px 7px; }
+.mdms-role-enterprise :is(.mdms-primary, .mdms-button) { min-height: 36px; padding: 7px 12px; }
+.mdms-role-enterprise .mdms-filters { gap: 10px; }
+.mdms-role-enterprise :is(.mdms-filters, .mdms-form, .mdms-report-filters, .mdms-inline-filter) :is(input, select) {
+  min-height: 36px;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.mdms-role-enterprise .mdms-table th { padding: 10px 12px; }
+.mdms-role-enterprise .mdms-table td { padding: 11px 12px; font-size: 13px; }
+.mdms-role-enterprise .mdms-pagination { padding: 10px 12px; }
+.mdms-role-enterprise .mdms-tabs :is(a, button) { padding: 9px 14px; }
+.mdms-role-enterprise .mdms-form { gap: 12px; }
+.mdms-role-enterprise .mdms-modal { padding: 20px; }
+.mdms-role-enterprise .mdms-modal > header { margin-bottom: 16px; }
+.mdms-role-enterprise .mdms-modal h2 { font-size: 19px; }
+.mdms-role-enterprise .mdms-empty { padding: 24px 12px; }
+.mdms-role-enterprise .mdms-report-filters { gap: 10px; margin-bottom: 10px; }
+
+/* Keep the dashboard overview short without hiding figures or adding scroll panels. */
+.mdms-role-enterprise .mdms-dashboard .mdms-chart { height: 210px; }
+.mdms-role-enterprise .mdms-dashboard .mdms-table-scroll { min-height: 0; padding-bottom: 0; }
+.mdms-role-enterprise .mdms-dashboard .mdms-table :is(th, td) { padding: 7px 10px; }
+.mdms-role-enterprise .mdms-dashboard-network { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+.mdms-role-enterprise .mdms-dashboard-network .mdms-zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1101px) {
+  .mdms-role-enterprise .mdms-dashboard > .mdms-two-columns { grid-template-columns: 1.7fr 1fr; }
+}
+@media (max-width: 1100px) {
+  .mdms-role-enterprise .mdms-dashboard-network { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .mdms-content.mdms-role-enterprise { padding: 16px 14px 24px; }
+  .mdms-role-enterprise .mdms-page-header h1 { font-size: 22px; }
+  .mdms-role-enterprise .mdms-card { padding: 14px; }
+  .mdms-role-enterprise :is(.mdms-primary, .mdms-button) { min-height: 44px; }
+  .mdms-role-enterprise :is(.mdms-filters, .mdms-form, .mdms-report-filters) :is(input, select) { min-height: 44px; font-size: 16px; }
+  .mdms-role-enterprise .mdms-dashboard .mdms-chart { height: 250px; }
+  .mdms-role-enterprise .mdms-dashboard-network .mdms-zone-grid { grid-template-columns: 1fr; }
+}

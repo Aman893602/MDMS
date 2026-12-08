@@ -9,7 +9,6 @@ import {
   useNavigation,
 } from "react-router-dom";
 import {
-  Bell,
   ChevronDown,
   Menu,
   Moon,
@@ -27,7 +26,7 @@ import {
 } from "./navigation";
 
 import { useAuth } from "../../features/auth/context/AuthContext";
-import { getUserNotifications } from "../../features/end-user/services/notificationService";
+import NotificationBell from "../components/NotificationBell";
 
 import "../styles/workspace.css";
 
@@ -52,9 +51,7 @@ export default function AppLayout({
     () => localStorage.getItem("mdms.theme") ?? "light"
   );
 
-  const [language, setLanguage] = useState("en");
 
-  const [unreadCount, setUnreadCount] = useState(0);
 
   const activeItem = menus[role].find((item) =>
     location.pathname.startsWith(`/${role}/${item.path}`)
@@ -70,72 +67,6 @@ export default function AppLayout({
     localStorage.setItem("mdms.theme", theme);
     document.documentElement.dataset.theme = theme;
   }, [theme]);
-
-  // Fetch unread notifications for logged-in customer
-  useEffect(() => {
-    if (role !== "user" || !user?.id) return;
-
-    let isMounted = true;
-
-    const fetchUnreadCount = async () => {
-      try {
-        const notifications = await getUserNotifications(user.id);
-
-        if (isMounted) {
-          const count = notifications.filter(
-            (notification) => !notification.isRead
-          ).length;
-
-          setUnreadCount(count);
-        }
-      } catch (error) {
-        console.error(
-          "Failed to fetch unread notification count:",
-          error
-        );
-      }
-    };
-
-    fetchUnreadCount();
-
-    const handleNotificationUpdate = () => {
-      fetchUnreadCount();
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        fetchUnreadCount();
-      }
-    };
-
-    window.addEventListener(
-      "mdms:notifications-updated",
-      handleNotificationUpdate
-    );
-
-    window.addEventListener("focus", fetchUnreadCount);
-
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange
-    );
-
-    return () => {
-      isMounted = false;
-
-      window.removeEventListener(
-        "mdms:notifications-updated",
-        handleNotificationUpdate
-      );
-
-      window.removeEventListener("focus", fetchUnreadCount);
-
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange
-      );
-    };
-  }, [role, user?.id, location.pathname]);
 
   function handleLogout() {
     logout();
@@ -172,6 +103,8 @@ export default function AppLayout({
         >
           <X size={20} />
         </button>
+
+        <div className="mdms-role-picker"><span>SIGNED IN AS</span><strong>{roleLabels[role]}</strong></div>
 
         <p className="mdms-nav-label">WORKSPACE</p>
 
@@ -235,17 +168,6 @@ export default function AppLayout({
           </div>
 
           <div className="mdms-header-actions">
-            <select
-              aria-label="Language (preview only)"
-              title="Language selection is a preview in Phase 1"
-              value={language}
-              onChange={(event) => setLanguage(event.target.value)}
-            >
-              <option value="en">English</option>
-              <option value="hi">Hindi</option>
-              <option value="kn">Kannada</option>
-            </select>
-
             <button
               className="mdms-icon-button"
               aria-label={
@@ -264,19 +186,7 @@ export default function AppLayout({
               )}
             </button>
 
-            <Link
-              className="mdms-icon-button mdms-notification"
-              to={`/${role}/alerts`}
-              aria-label={`Alerts, ${role === "user" ? unreadCount : 0} unread`}
-            >
-              <Bell size={19} />
-
-              {role === "user" && unreadCount > 0 && (
-                <span>
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
-              )}
-            </Link>
+            {user && role !== 'zone' && <NotificationBell key={user.id} userId={user.id} role={role} />}
 
             <details className="mdms-profile-menu">
               <summary aria-label="Profile menu">
@@ -313,7 +223,7 @@ export default function AppLayout({
 
         <footer className="mdms-footer">
           <span>MDMS · Meter Data Management System</span>
-          <span>Phase 1 · Read-only demo</span>
+          <span>Phase 2 · Enterprise management</span>
         </footer>
       </div>
     </div>

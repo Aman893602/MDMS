@@ -8,7 +8,7 @@ dotenv.config();
 
 const router = express.Router();
 
-const DB_URL = "http://localhost:3000";
+const DB_URL = process.env.DB_URL || "http://localhost:3000";
 const RESET_TOKEN_EXPIRY = 30 * 60 * 1000;
 
 // =====================================

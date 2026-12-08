@@ -1,0 +1,150 @@
+{
+  "src/shared/layout/navigation.ts": {
+    "sha256": "fafff955239736c6d4f6679f77ce80943351cf712d713810b5c8d0928699c1ad",
+    "lines": 47
+  },
+  "src/app/routes.tsx": {
+    "sha256": "18af69eef1f30def472cfa41021f8d77f80ab8d18f82fd3b5e3374c4f15fe2a1",
+    "lines": 255
+  },
+  "src/shared/layout/AppLayout.tsx": {
+    "sha256": "1f6a8f8d1bec4841adbaa22e32cc160545b938276e1d31decf19576f5b72b231",
+    "lines": 232
+  },
+  "src/features/enterprise/services/enterpriseService.ts": {
+    "sha256": "81e23618a852ee4bf083ab8bdeb19f43466bd8f19d1f3ac9f3f83d42cc7908ff",
+    "lines": 94
+  },
+  "src/services/http.ts": {
+    "sha256": "c6279914700a00adb65b19a8284616cf59960c179e08bf430b48e1bda3521224",
+    "lines": 11
+  },
+  "src/features/enterprise/hooks/useSave.ts": {
+    "sha256": "7ce66f05b170a77a89f85f5c77d7cf86054fd0f31103bde3705a06992a95e08a",
+    "lines": 26
+  },
+  "src/features/enterprise/pages/Zones.tsx": {
+    "sha256": "71f64ce3b18532a09ab88d93295e5ac7912ec741d27458d282ae8f34d00591ec",
+    "lines": 206
+  },
+  "src/features/enterprise/pages/ZoneDetails.tsx": {
+    "sha256": "54adbf115ddc659a15a8ec108f5f19285dc2a1c2f023e46c647b79aeb6eec77b",
+    "lines": 104
+  },
+  "src/features/enterprise/pages/Meters.tsx": {
+    "sha256": "9a3e73bc3ae53fbbed84ce8f45bc3bf0dfed49aadafbe3877d9fec911053d9c9",
+    "lines": 95
+  },
+  "src/features/enterprise/components/MeterDialog.tsx": {
+    "sha256": "bd77c8c75e58a57c5033a0f0cbeae2514f00987c9c41186a8af077ef5a44cb5f",
+    "lines": 109
+  },
+  "src/features/enterprise/pages/Users.tsx": {
+    "sha256": "0d40583f64801e2dcd4f1de907d691680bfa2618380128ea514e1cd3106b94c0",
+    "lines": 219
+  },
+  "src/features/enterprise/pages/Dashboard.tsx": {
+    "sha256": "8121a0d374ff71d3e0fa853489531d5b5403ff0f495256310abf7bba4f1a0549",
+    "lines": 94
+  },
+  "src/features/enterprise/pages/Reports.tsx": {
+    "sha256": "8dcc9d3bdec04979945bb92694de5e91f50bcafc8433e0944a76705287ebee76",
+    "lines": 10
+  },
+  "src/features/enterprise/components/ConsumptionPanel.tsx": {
+    "sha256": "bd79be5f675509cfed3db1cb12b5a347095a626426d1928a142db12f7e5878df",
+    "lines": 52
+  },
+  "src/features/enterprise/components/ZoneMap.tsx": {
+    "sha256": "b0c422dcc5f4c885ca13503e68d3c66dd161ac7aa5482533e52664daa51bcda1",
+    "lines": 74
+  },
+  "src/features/enterprise/pages/Alerts.tsx": {
+    "sha256": "e4d820344503750c8c9207f18f0111d43d1faac5b07f3e5589ebb00e8612e2eb",
+    "lines": 122
+  },
+  "src/features/enterprise/pages/AuditLogs.tsx": {
+    "sha256": "4f2de2de0f6dc0efa8a614090a9c537838ec8d2093969ecd8f888dd03f22bbfd",
+    "lines": 97
+  },
+  "src/features/enterprise/services/auditExport.ts": {
+    "sha256": "34796e4dc12639cf4d289b7bdabb74ca7b288991049d091d662a7eae9d64dc1c",
+    "lines": 46
+  },
+  "src/features/enterprise/pages/Settings.tsx": {
+    "sha256": "175a879ebc3015ae294767703a30f1afe8da120a1c3cfe1f69c736b545204bd3",
+    "lines": 134
+  },
+  "src/shared/components/NotificationBell.tsx": {
+    "sha256": "c7e5e586e2c5771911fdb6eb32b6b6e157d374eca7b277bf345ce71fe56540c6",
+    "lines": 59
+  },
+  "src/shared/components/NotificationPreferencesForm.tsx": {
+    "sha256": "d60a906caf0b474804e434c52654ea25d796802134ff972ff094c60871e7768f",
+    "lines": 34
+  },
+  "src/features/end-user/services/notificationService.ts": {
+    "sha256": "6ef35786be646b5aaf8f8dd92357b1badbadfb087a1a2fc1c070e518f7fc6131",
+    "lines": 102
+  },
+  "src/shared/components/DataTable.tsx": {
+    "sha256": "56ac69ae0dc85c3a3a21725f081ff296130ea020cc9bcdf6cf6314eb2f6522c6",
+    "lines": 105
+  },
+  "src/shared/components/TableFilters.tsx": {
+    "sha256": "3497d18386ca03c84e0b1a3ca5b99910eebe00c18fac38e35f0c5ae120d491a6",
+    "lines": 44
+  },
+  "src/shared/components/Modal.tsx": {
+    "sha256": "9f1a4a56b1bfcc2de1303b621360b3f65da688406b18f8402264596872222677",
+    "lines": 38
+  },
+  "src/shared/components/Feedback.tsx": {
+    "sha256": "893c83ea34b935d8dc59a1afb7dda83f5e4f891a6abfddee1fac067d8957019a",
+    "lines": 10
+  },
+  "src/features/auth/pages/AuthPages.tsx": {
+    "sha256": "8af542efbda538270d18f618f18d344fae88b5710f2133d10c1d3f32489c5c0d",
+    "lines": 368
+  },
+  "src/features/auth/context/AuthContext.tsx": {
+    "sha256": "ba0c9dfbe2be22938cb2e3756cdd85be3bdd4c5565f7ca42084671caf60c4218",
+    "lines": 106
+  },
+  "src/features/auth/services/authService.ts": {
+    "sha256": "54dcb659a89d7e9972d6392a3a1788e04ab3f5a2b954ec9f01af901b1d56a905",
+    "lines": 85
+  },
+  "src/shared/pages/ProfileSettings.tsx": {
+    "sha256": "007a623dd11cfc269131b1e2dea1ea96d10834b1a6fa5f099c4172c6afd0fc66",
+    "lines": 380
+  },
+  "src/features/auth/services/profileService.ts": {
+    "sha256": "a42d5a3553351df7084c8118655d9e7b6967235e02a1ea0094ff30aeca53a156",
+    "lines": 86
+  },
+  "src/features/zone/ZoneAdminContext.tsx": {
+    "sha256": "3d2d27c01b49fb780ada69a95de34c38c29ea1cb1a157353a679d67eaa0c8950",
+    "lines": 55
+  },
+  "src/features/enterprise/types/enterprise.ts": {
+    "sha256": "d9a396771e29c8f4ae3c6dc99acc4a62b411c545b6626c788b082db981938630",
+    "lines": 93
+  },
+  "server/routes/enterpriseRoutes.js": {
+    "sha256": "6d4032d806672a08975d400f2cabce840a8fc69ee0b80f928f5d4fa2e77af45e",
+    "lines": 223
+  },
+  "server/services/enterpriseAnalytics.js": {
+    "sha256": "a946dde7796e09d486c8d9faf631863cd8a2e3912188b57660ebc35e348f6574",
+    "lines": 54
+  },
+  "src/shared/styles/workspace.css": {
+    "sha256": "c7d113f681377018ecef4f6af2a8646cd628393cd5b0cea7cb7cdd848ed4e7ac",
+    "lines": 1009
+  },
+  "src/features/enterprise/enterprise.css": {
+    "sha256": "463dc1a0bf89b4d34ced093a955164e7d188da63a409c08cf56b23aef112b50b",
+    "lines": 70
+  }
+}

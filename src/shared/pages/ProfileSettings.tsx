@@ -10,6 +10,7 @@ import {
   type Profile,
 } from "../../features/auth/services/profileService";
 
+import NotificationPreferencesForm from "../components/NotificationPreferencesForm";
 import PasswordField from "../components/PasswordField";
 
 export default function ProfileSettings() {
@@ -265,7 +266,7 @@ export default function ProfileSettings() {
       )}
 
       {/* Settings Form */}
-      <form
+      {tab === "Notifications" && user ? <NotificationPreferencesForm key={user.id} userId={user.id} /> : <form
         className="mdms-card mdms-form"
         key={tab}
         onSubmit={handleSubmit}
@@ -274,7 +275,7 @@ export default function ProfileSettings() {
         {tab === "Profile" && (
           <>
             <label>
-              Customer ID
+              User ID
               <input
                 value={profile.id}
                 readOnly
@@ -333,7 +334,6 @@ export default function ProfileSettings() {
             <PasswordField
               label="Current password"
               name="current"
-              defaultValue={profile.password ?? ""}
             />
 
             <PasswordField
@@ -373,7 +373,7 @@ export default function ProfileSettings() {
             </button>
           )}
         </div>
-      </form>
+      </form>}
     </div>
   );
 }
