@@ -248,6 +248,7 @@ body {
   min-width: 170px;
 }
 .mdms-profile-menu a,
+.mdms-profile-menu button,
 .mdms-row-menu button {
   display: block;
   padding: 10px;
@@ -260,6 +261,7 @@ body {
   border-radius: 5px;
 }
 .mdms-profile-menu a:hover,
+.mdms-profile-menu button:hover,
 .mdms-row-menu button:hover {
   background: var(--mdms-soft);
 }
@@ -989,7 +991,12 @@ fieldset[disabled] { opacity: .75; }
 .mdms-report-filters { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
 .mdms-report-filters label { display: grid; gap: 6px; }
 .mdms-report-filters input, .mdms-report-filters select { padding: 9px; border: 1px solid var(--mdms-line); border-radius: 8px; background: var(--mdms-panel); color: var(--mdms-text); }
-.mdms-zone-map { height: 380px; border-radius: 10px; }
+.mdms-zone-map { height: 380px; border-radius: 10px; z-index: 0; }
+.mdms-zone-map .leaflet-popup-content { color: #172b4d; }
+.mdms-zone-map .leaflet-control-attribution { color: #333; background: #fff; }
+.mdms-zone-pin span { display: block; width: 26px; height: 26px; background: #dc2626; border: 2px solid #991b1b; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 2px 4px #0004; }
+.mdms-zone-pin span::after { content: ''; position: absolute; width: 8px; height: 8px; top: 7px; left: 7px; background: #fff; border-radius: 50%; }
+.mdms-zone-pin:focus-visible { outline: 3px solid #172b4d; outline-offset: 4px; }
 .mdms-notifications-menu { position: relative; }
 .mdms-notifications-menu > summary { list-style: none; cursor: pointer; }
 .mdms-notifications-menu > summary::-webkit-details-marker { display: none; }

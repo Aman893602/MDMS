@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, redirect, type LoaderFunction } from 'react-router-dom';
 
 import AppLayout from '../shared/layout/AppLayout';
+import '../features/enterprise/enterprise.css';
 import ZoneAdminLayout from '../features/zone/components/ZoneAdminLayout';
 import ProtectedRoute from '../features/auth/components/ProtectedRoute';
 

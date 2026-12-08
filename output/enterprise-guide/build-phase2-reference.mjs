@@ -208,19 +208,22 @@ section('14. Chart flow: period control to rendered bars', E+'components/Consump
   ['report.totals.map((zone, i)', 'Creates one coloured series per zone.'],
   ['report.totals.map(zone', 'Lists exact per-zone totals in the table below the chart.'],
 ]);
-section('15. Google Map and missing-key behavior', E+'components/ZoneMap.tsx', [
-  ['function loadMaps', 'Loads the external Google Maps script once and handles timeout/network errors.'],
-  ['const key =', 'Reads VITE_GOOGLE_MAPS_API_KEY from frontend environment configuration.'],
-  ['if (!key) return', 'Skips the external map request when no key is configured.'],
-  ['async function initialize', 'Loads map/marker libraries and creates the map.'],
-  ['const map = new Map', 'Sets the default centre, zoom and map ID.'],
-  ['for (const zone of zones)', 'Creates a marker for each zone that has coordinates.'],
-  ['const pin =', 'Makes markers red.'],
-  ['const open =', 'Builds the popup from the zone name/status, active users, monthly usage and critical alerts.'],
-  ["marker.addListener('click'", 'Opens the popup on click; the next line supports hover.'],
-  ['map.fitBounds', 'Adjusts the viewport to include the available zone markers.'],
-  ['return () => { cancelled', 'Cleans up markers/listeners when dependencies change or the map unmounts.'],
-  ['{!key ?', 'Shows the trainer-key explanation instead of an empty/broken map.'],
+section('15. Leaflet and OpenStreetMap zone map', E+'components/ZoneMap.tsx', [
+  ["import L from 'leaflet'", 'Imports the installed map library; the next line imports its required CSS. No API key is used.'],
+  ['function hasCoordinates', 'Accepts only finite latitude/longitude values within their valid ranges.'],
+  ['const container =', 'References the HTML element where Leaflet creates the map.'],
+  ['const map = L.map', 'Creates the map at the default centre; wheel zoom is disabled so dashboard scrolling stays natural.'],
+  ['const tiles = L.tileLayer', 'Loads background map images from OpenStreetMap and retains visible copyright attribution.'],
+  ["tiles.on('tileerror'", 'Shows an internet/retry message if tile images fail; markers remain usable.'],
+  ['const pin =', 'Defines a red CSS marker without external icon images.'],
+  ['for (const zone of zones.filter', 'Creates one keyboard-accessible marker per zone with valid coordinates.'],
+  ['title.textContent', 'Inserts the zone name safely as text; the following lines add status, active users, monthly usage and critical alerts.'],
+  ['marker.bindPopup', 'Attaches the click/keyboard popup; the next line also opens it on hover.'],
+  ['map.fitBounds', 'Fits all valid markers into the map and caps the initial zoom for one zone.'],
+  ['const observer =', 'Keeps the map sized correctly when its card changes size.'],
+  ['observer.disconnect()', 'Cleans up the resize observer; the following lines remove tile listeners and the map on unmount.'],
+  ['{tileError &&', 'Displays the error and Retry map button, which clears the error and rebuilds the map.'],
+  ['{!zones.length', 'Explains an empty zone list; the next line reports missing or invalid coordinates.'],
 ]);
 section('16. Enterprise alerts', E+'pages/Alerts.tsx', [
   ['export async function loader', 'Builds title, zone, severity, status, sort and pagination parameters.'],
@@ -368,6 +371,16 @@ section('36. Styling added for Phase 2', S+'styles/workspace.css', [
   ['.mdms-notification-panel {', 'Positions and sizes the header dropdown; following rules style its messages.'],
 ]);
 
+section('37. Compact enterprise layout only', E+'enterprise.css', [
+  ['.mdms-content.mdms-role-enterprise {', 'Scopes compact spacing and base font size to the enterprise content area. Other roles do not match these selectors.'],
+  ['.mdms-role-enterprise .mdms-page-header h1', 'Reduces enterprise page titles to 24 pixels.'],
+  ['.mdms-role-enterprise .mdms-stat {', 'Reduces summary-card padding; the following rules size values and icons.'],
+  ['.mdms-role-enterprise .mdms-card {', 'Reduces card padding; subsequent rules control section headings, charts and map height.'],
+  ['.mdms-role-enterprise .mdms-table td', 'Uses compact readable table rows.'],
+  ['.mdms-role-enterprise .mdms-dashboard-network {', 'Places the map and zone summary side by side on wide screens.'],
+  ['@media (max-width: 600px)', 'Adapts small screens while retaining 44-pixel buttons and inputs for touch.'],
+]);
+
 const intro = [
   ['Purpose', 'Your enterprise module manages all zones, existing meters and accounts; shows consumption and alerts; records changes; and stores policies. Phase 2 changes the main enterprise forms from validation-only previews to persistent operations.'],
   ['How to use this guide', 'Open the exact relative path shown below a section title. In VS Code press Ctrl+G and enter the listed line. Each entry identifies the current physical starting line of an operation; its following lines complete that block. Closing braces/import boilerplate are grouped with their operation. Some current source lines contain multiple operations.'],
@@ -378,7 +391,7 @@ const intro = [
   ['Zone creation example', 'Zones.tsx collects zone/admin details. saveEnterprise sends POST. Express uses IDs returned by JSON Server to link the zone and new admin, writes audit/notification records and emails credentials. On failure it attempts rollback; on success the frontend closes the dialog and reloads the table.'],
   ['Chart example', 'A changed period/date updates the URL. ConsumptionPanel requests analytics. Express filters hourlyReadings by date, links meterId to meters.zoneId and sums units. React receives ready-to-display buckets and exact totals.'],
   ['Tables', 'Search/filter/sort/page values stay in the URL. The API returns a page and total count. React renders that page; it does not load every enterprise table row just to filter it. Export intentionally fetches every matching page.'],
-  ['Important boundaries', 'Google Maps still requires your trainer\'s key and live verification. SMTP tests captured email; actual Ethereal delivery needs a separate check. Saved settings do not implement automatic deletion, logout, translation or SMS delivery. JSON Server and X-User-Id remain demo security. Automatic auditing here covers enterprise API mutations; teammates must integrate their own user-write paths.'],
+  ['Important boundaries', 'Leaflet/OpenStreetMap needs no API key; background tiles require internet access and retain visible attribution. SMTP tests captured email; actual Ethereal delivery needs a separate check. Saved settings do not implement automatic deletion, logout, translation or SMS delivery. JSON Server and X-User-Id remain demo security. Automatic auditing here covers enterprise API mutations; teammates must integrate their own user-write paths.'],
   ['What to say', 'My Phase 2 work connects the enterprise screens to persistent APIs. I added coordinated zone/admin creation, validated edits and status changes, automatic enterprise audit entries, exports, reading-based charts and notifications. Shared routing returns users to the correct page and limits the zone workspace to the assigned zone.'],
 ];
 const pdf = new jsPDF({ unit: 'mm', format: 'a4' });

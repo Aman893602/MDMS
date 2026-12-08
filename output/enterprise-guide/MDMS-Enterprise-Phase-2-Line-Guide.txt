@@ -18,7 +18,7 @@ Chart example: A changed period/date updates the URL. ConsumptionPanel requests 
 
 Tables: Search/filter/sort/page values stay in the URL. The API returns a page and total count. React renders that page; it does not load every enterprise table row just to filter it. Export intentionally fetches every matching page.
 
-Important boundaries: Google Maps still requires your trainer's key and live verification. SMTP tests captured email; actual Ethereal delivery needs a separate check. Saved settings do not implement automatic deletion, logout, translation or SMS delivery. JSON Server and X-User-Id remain demo security. Automatic auditing here covers enterprise API mutations; teammates must integrate their own user-write paths.
+Important boundaries: Leaflet/OpenStreetMap needs no API key; background tiles require internet access and retain visible attribution. SMTP tests captured email; actual Ethereal delivery needs a separate check. Saved settings do not implement automatic deletion, logout, translation or SMS delivery. JSON Server and X-User-Id remain demo security. Automatic auditing here covers enterprise API mutations; teammates must integrate their own user-write paths.
 
 What to say: My Phase 2 work connects the enterprise screens to persistent APIs. I added coordinated zone/admin creation, validated edits and status changes, automatic enterprise audit entries, exports, reading-based charts and notifications. Shared routing returns users to the correct page and limits the zone workspace to the assigned zone.
 
@@ -37,23 +37,23 @@ Line 25: Enterprise Settings link and icon.
 
 2. URL-to-screen routing
 FILE: src/app/routes.tsx
-Line 12: Downloads a page only when needed; collects its component and optional data loader.
-Line 15: Checks the saved session before requesting protected page data.
-Line 20: Unauthenticated access redirects to login and remembers the requested URL.
-Line 21: Identifies the required role from the URL; the following check rejects the wrong role.
-Line 23: Runs the page loader after the session/role checks.
-Line 67: Wraps enterprise pages in the frontend role guard.
-Line 70: Parent enterprise route; the next line supplies the shared layout.
-Line 76: Maps dashboard to the enterprise page imported immediately below it.
-Line 80: Maps zones to the enterprise page imported immediately below it.
-Line 84: Maps zones/:zoneId to the enterprise page imported immediately below it.
-Line 88: Maps meters to the enterprise page imported immediately below it.
-Line 92: Maps users to the enterprise page imported immediately below it.
-Line 96: Maps reports to the enterprise page imported immediately below it.
-Line 100: Maps alerts to the enterprise page imported immediately below it.
-Line 104: Maps audit-logs to the enterprise page imported immediately below it.
-Line 108: Maps settings to the enterprise page imported immediately below it.
-Line 209: Shared Profile & Settings route, also used by the enterprise administrator.
+Line 13: Downloads a page only when needed; collects its component and optional data loader.
+Line 16: Checks the saved session before requesting protected page data.
+Line 21: Unauthenticated access redirects to login and remembers the requested URL.
+Line 22: Identifies the required role from the URL; the following check rejects the wrong role.
+Line 24: Runs the page loader after the session/role checks.
+Line 68: Wraps enterprise pages in the frontend role guard.
+Line 71: Parent enterprise route; the next line supplies the shared layout.
+Line 77: Maps dashboard to the enterprise page imported immediately below it.
+Line 81: Maps zones to the enterprise page imported immediately below it.
+Line 85: Maps zones/:zoneId to the enterprise page imported immediately below it.
+Line 89: Maps meters to the enterprise page imported immediately below it.
+Line 93: Maps users to the enterprise page imported immediately below it.
+Line 97: Maps reports to the enterprise page imported immediately below it.
+Line 101: Maps alerts to the enterprise page imported immediately below it.
+Line 105: Maps audit-logs to the enterprise page imported immediately below it.
+Line 109: Maps settings to the enterprise page imported immediately below it.
+Line 210: Shared Profile & Settings route, also used by the enterprise administrator.
 
 3. Shared sidebar, header and page area
 FILE: src/shared/layout/AppLayout.tsx
@@ -212,8 +212,8 @@ Line 34: Card sums live active-meter counts from the zones.
 Line 40: Card uses the total matching open critical alerts, not only the visible recent rows.
 Line 47: Embeds the same reading-based chart used on Reports.
 Line 54: Lists the recent critical-alert rows.
-Line 70: Supplies API-derived zone coordinates/counts and monthly consumption to the map.
-Line 77: Builds zone cards; each links to its zone details screen.
+Line 71: Supplies API-derived zone coordinates/counts and monthly consumption to the map.
+Line 78: Builds zone cards; each links to its zone details screen.
 
 13. Reports page
 FILE: src/features/enterprise/pages/Reports.tsx
@@ -239,20 +239,23 @@ Line 41: Makes the bar chart resize with its card; data comes from report.rows.
 Line 43: Creates one coloured series per zone.
 Line 47: Lists exact per-zone totals in the table below the chart.
 
-15. Google Map and missing-key behavior
+15. Leaflet and OpenStreetMap zone map
 FILE: src/features/enterprise/components/ZoneMap.tsx
-Line 6: Loads the external Google Maps script once and handles timeout/network errors.
-Line 25: Reads VITE_GOOGLE_MAPS_API_KEY from frontend environment configuration.
-Line 27: Skips the external map request when no key is configured.
-Line 31: Loads map/marker libraries and creates the map.
-Line 40: Sets the default centre, zoom and map ID.
-Line 43: Creates a marker for each zone that has coordinates.
-Line 47: Makes markers red.
-Line 49: Builds the popup from the zone name/status, active users, monthly usage and critical alerts.
-Line 58: Opens the popup on click; the next line supports hover.
-Line 62: Adjusts the viewport to include the available zone markers.
-Line 66: Cleans up markers/listeners when dependencies change or the map unmounts.
-Line 70: Shows the trainer-key explanation instead of an empty/broken map.
+Line 2: Imports the installed map library; the next line imports its required CSS. No API key is used.
+Line 6: Accepts only finite latitude/longitude values within their valid ranges.
+Line 13: References the HTML element where Leaflet creates the map.
+Line 19: Creates the map at the default centre; wheel zoom is disabled so dashboard scrolling stays natural.
+Line 20: Loads background map images from OpenStreetMap and retains visible copyright attribution.
+Line 24: Shows an internet/retry message if tile images fail; markers remain usable.
+Line 28: Defines a red CSS marker without external icon images.
+Line 36: Creates one keyboard-accessible marker per zone with valid coordinates.
+Line 43: Inserts the zone name safely as text; the following lines add status, active users, monthly usage and critical alerts.
+Line 51: Attaches the click/keyboard popup; the next line also opens it on hover.
+Line 54: Fits all valid markers into the map and caps the initial zoom for one zone.
+Line 57: Keeps the map sized correctly when its card changes size.
+Line 60: Cleans up the resize observer; the following lines remove tile listeners and the map on unmount.
+Line 68: Displays the error and Retry map button, which clears the error and rebuilds the map.
+Line 70: Explains an empty zone list; the next line reports missing or invalid coordinates.
 
 16. Enterprise alerts
 FILE: src/features/enterprise/pages/Alerts.tsx
@@ -420,8 +423,18 @@ Line 38: Uses creation/deactivation dates and status history to calculate counts
 
 36. Styling added for Phase 2
 FILE: src/shared/styles/workspace.css
-Line 986: Keeps disabled fieldsets visually consistent with the existing forms.
-Line 988: Styles success/error feedback with the Dismiss control.
-Line 989: Lays out the chart period/date controls.
-Line 992: Sets the map display height and rounded edges.
-Line 996: Positions and sizes the header dropdown; following rules style its messages.
+Line 988: Keeps disabled fieldsets visually consistent with the existing forms.
+Line 990: Styles success/error feedback with the Dismiss control.
+Line 991: Lays out the chart period/date controls.
+Line 994: Sets the map display height and rounded edges.
+Line 1003: Positions and sizes the header dropdown; following rules style its messages.
+
+37. Compact enterprise layout only
+FILE: src/features/enterprise/enterprise.css
+Line 2: Scopes compact spacing and base font size to the enterprise content area. Other roles do not match these selectors.
+Line 9: Reduces enterprise page titles to 24 pixels.
+Line 13: Reduces summary-card padding; the following rules size values and icons.
+Line 18: Reduces card padding; subsequent rules control section headings, charts and map height.
+Line 39: Uses compact readable table rows.
+Line 53: Places the map and zone summary side by side on wide screens.
+Line 61: Adapts small screens while retaining 44-pixel buttons and inputs for touch.
