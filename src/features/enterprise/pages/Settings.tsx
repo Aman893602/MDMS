@@ -1,16 +1,20 @@
-import { useState, type FormEvent } from 'react';
+import { type FormEvent } from 'react';
 import { useLoaderData, type LoaderFunctionArgs } from 'react-router-dom';
-import { getSettings } from '../services/enterpriseService';
+import { getSettings, saveEnterprise } from '../services/enterpriseService';
 import PageHeader from '../../../shared/components/PageHeader';
+import Feedback from '../../../shared/components/Feedback';
+import useSave from '../hooks/useSave';
 
 export const loader = ({ request }: LoaderFunctionArgs) => getSettings(request.signal);
 
 export default function Settings() {
   const settings = useLoaderData<typeof loader>();
-  const [notice, setNotice] = useState('');
+  const save = useSave();
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice('Settings are valid. Phase 1 is read-only, so these changes were not saved.');
+    const form = new FormData(event.currentTarget);
+    const values = { ...Object.fromEntries(form), emailNotifications: form.has('emailNotifications'), smsNotifications: form.has('smsNotifications') };
+    void save.run(() => saveEnterprise('/settings', values), 'Enterprise settings saved.');
   }
   return (
     <div className="mdms-page">
@@ -18,16 +22,12 @@ export default function Settings() {
         title="Enterprise Settings"
         subtitle="Review organisation-wide policies, localisation, and notification defaults."
       />
-      {notice && (
-        <p className="mdms-notice" role="status">
-          {notice}
-        </p>
-      )}
-      <form className="mdms-form" onSubmit={validate} onReset={() => setNotice('')}>
+      <Feedback message={save.message} onClose={save.clear} />
+      <form key={JSON.stringify(settings)} className="mdms-form" onSubmit={validate} onReset={save.clear}><fieldset className="mdms-form" disabled={save.busy}>
         <section className="mdms-card">
           <div className="mdms-card-heading">
             <h2>Data retention & policies</h2>
-            <p>Set the limits used by your organisation.</p>
+            <p>Save your organisation’s policy values. Automatic data deletion and session timeout enforcement are not enabled.</p>
           </div>
           <div className="mdms-form-grid">
             <label>
@@ -124,10 +124,10 @@ export default function Settings() {
             Reset form
           </button>
           <button className="mdms-primary" type="submit">
-            Validate settings
+            {save.busy ? 'Saving...' : 'Save settings'}
           </button>
         </div>
-      </form>
+      </fieldset></form>
     </div>
   );
 }

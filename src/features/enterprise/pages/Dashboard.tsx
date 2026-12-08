@@ -4,12 +4,13 @@ import { getDashboard } from '../services/enterpriseService';
 import PageHeader from '../../../shared/components/PageHeader';
 import StatCard from '../../../shared/components/StatCard';
 import StatusBadge from '../../../shared/components/StatusBadge';
-import ZoneChart from '../components/ZoneChart';
+import ConsumptionPanel from '../components/ConsumptionPanel';
+import ZoneMap from '../components/ZoneMap';
 
 export const loader = ({ request }: LoaderFunctionArgs) => getDashboard(request.signal);
 
 export default function Dashboard() {
-  const { zones, totalMeters, criticalAlerts, consumption } = useLoaderData<typeof loader>();
+  const { zones, criticalAlerts, consumption } = useLoaderData<typeof loader>();
   return (
     <div className="mdms-page">
       <PageHeader
@@ -24,14 +25,14 @@ export default function Dashboard() {
       />
       <section className="mdms-stats" aria-label="Enterprise statistics">
         <StatCard
-          label="Total zones"
-          value={zones.length}
+          label="Active zones"
+          value={zones.filter(zone => zone.status === 'Active').length}
           hint="Across the service network"
           icon={<Building2 size={22} />}
         />
         <StatCard
-          label="Total meters"
-          value={totalMeters}
+          label="Active meters"
+          value={zones.reduce((sum, zone) => sum + zone.activeMeterCount, 0)}
           hint="Connected to customers across all zones"
           icon={<Gauge size={22} />}
         />
@@ -43,14 +44,7 @@ export default function Dashboard() {
         />
       </section>
       <div className="mdms-two-columns">
-        <ZoneChart
-          title="Average consumption by zone"
-          subtitle="Average monthly energy use · December 2025 – November 2026 · kWh"
-          data={consumption.map((zone) => ({
-            name: zone.name,
-            units: zone.averageMonthlyConsumption,
-          }))}
-        />
+        <ConsumptionPanel />
         <section className="mdms-card">
           <div className="mdms-card-heading">
             <h2>Recent critical alerts</h2>
@@ -73,6 +67,7 @@ export default function Dashboard() {
           </Link>
         </section>
       </div>
+      <ZoneMap zones={zones} consumption={consumption} />
       <section className="mdms-card">
         <div className="mdms-card-heading">
           <h2>Your service network</h2>

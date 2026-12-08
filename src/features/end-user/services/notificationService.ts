@@ -63,33 +63,34 @@ export const getNotificationPreferences = async (
     return response.data[0];
   }
 
-  // Create default preferences if no record exists
+  // Reading must not create a row: React can load the same screen twice.
   const defaultPreferences = {
-    id: `NP-${userId}`,
+    id: '',
     userId,
     emailEnabled: true,
     smsEnabled: false,
     updatedAt: new Date().toISOString(),
   };
 
-  const createResponse = await API.post<NotificationPreferences>(
-    "/notificationPreferences",
-    defaultPreferences
-  );
-
-  return createResponse.data;
+  return defaultPreferences;
 };
 
 // Save updated preferences
 export const updateNotificationPreferences = async (
-  preferenceId: string,
+  preference: NotificationPreferences,
   updates: Pick<
     NotificationPreferences,
     "emailEnabled" | "smsEnabled"
   >
 ): Promise<NotificationPreferences> => {
+  if (!preference.id) {
+    // Recheck before creating so an intervening save is reused.
+    const current = await API.get<NotificationPreferences[]>('/notificationPreferences', { params: { userId: preference.userId } });
+    if (current.data[0]) return updateNotificationPreferences(current.data[0], updates);
+    return (await API.post<NotificationPreferences>('/notificationPreferences', { userId: preference.userId, ...updates, updatedAt: new Date().toISOString() })).data;
+  }
   const response = await API.patch<NotificationPreferences>(
-    `/notificationPreferences/${preferenceId}`,
+    `/notificationPreferences/${preference.id}`,
     {
       ...updates,
       updatedAt: new Date().toISOString(),

@@ -4,6 +4,10 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+const missingSettings = [
+  "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM",
+].filter((name) => !process.env[name]?.trim());
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: Number(process.env.SMTP_PORT),
@@ -16,17 +20,24 @@ const transporter = nodemailer.createTransport({
 });
 
 export const verifyEmailConnection = async () => {
+  if (missingSettings.length) {
+    console.warn(`Email delivery is not configured. Set ${missingSettings.join(", ")} in .env.`);
+    return false;
+  }
   try {
     await transporter.verify();
-    console.log("Ethereal SMTP connection successful!");
+    console.log("SMTP connection successful!");
     return true;
   } catch (error) {
-    console.error("Ethereal SMTP connection failed:", error.message);
+    console.error("SMTP connection failed:", error.message);
     return false;
   }
 };
 
 export const sendEmail = async ({ to, subject, html }) => {
+  if (missingSettings.length) {
+    throw new Error("Email delivery is not configured. Complete the SMTP settings in .env.");
+  }
   const info = await transporter.sendMail({
     from: process.env.SMTP_FROM,
     to,

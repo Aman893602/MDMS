@@ -1,6 +1,6 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Zap } from "lucide-react";
 
 import PasswordField from "../../../shared/components/PasswordField";
@@ -45,6 +45,7 @@ function AuthCard({
 
 export function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [error, setError] = useState("");
@@ -67,7 +68,12 @@ export function Login() {
 
       localStorage.setItem("mdms.role", authenticatedUser.role);
 
-      navigate(`/${authenticatedUser.role}/dashboard`, {
+      const from = location.state?.from as { pathname?: string; search?: string; hash?: string } | undefined;
+      const allowed = from?.pathname?.startsWith(`/${authenticatedUser.role}/`) || from?.pathname === '/profile';
+      const next = new URLSearchParams(location.search).get('next');
+      const safeNext = next?.startsWith(`/${authenticatedUser.role}/`) || next === '/profile';
+      const destination = allowed ? `${from!.pathname}${from!.search || ''}${from!.hash || ''}` : safeNext ? next! : `/${authenticatedUser.role}/dashboard`;
+      navigate(destination, {
         replace: true,
       });
     } catch (err) {
@@ -134,6 +140,32 @@ export function Login() {
 export function ForgotPassword() {
   const [sent, setSent] = useState(false);
   const [notice, setNotice] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function requestReset(address: string) {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`${import.meta.env.VITE_AUTH_API_URL || "http://localhost:4000"}/api/auth/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: address }),
+      });
+      if (!response.ok) {
+        throw new Error("Unable to send the reset link. Please try again.");
+      }
+      setSent(true);
+      setNotice("If an account exists with that email, a reset link has been sent.");
+    } catch {
+      setError("Unable to send the reset link. Check that the authentication server is running and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <AuthCard
@@ -149,11 +181,10 @@ export function ForgotPassword() {
           <button
             className="mdms-button"
             type="button"
-            onClick={() =>
-              setNotice("Please check your email for the reset link.")
-            }
+            disabled={isSubmitting}
+            onClick={() => requestReset(email)}
           >
-            Resend
+            {isSubmitting ? "Sending…" : "Resend"}
           </button>
         </div>
       ) : (
@@ -161,7 +192,10 @@ export function ForgotPassword() {
           className="mdms-form"
           onSubmit={(event) => {
             event.preventDefault();
-            setSent(true);
+            const values = new FormData(event.currentTarget);
+            const address = String(values.get("email") ?? "").trim().toLowerCase();
+            setEmail(address);
+            void requestReset(address);
           }}
         >
           <label>
@@ -175,12 +209,17 @@ export function ForgotPassword() {
             />
           </label>
 
-          <button className="mdms-primary" type="submit">
-            Send reset link
+          <button className="mdms-primary" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Sending…" : "Send reset link"}
           </button>
         </form>
       )}
 
+      {error && (
+        <p className="mdms-notice mdms-notice-error" role="alert">
+          {error}
+        </p>
+      )}
       {notice && (
         <p className="mdms-notice" role="status">
           {notice}
@@ -243,7 +282,7 @@ export function ResetPassword() {
       setIsSubmitting(true);
 
       const response = await fetch(
-        "http://localhost:4000/api/auth/reset-password",
+        `${import.meta.env.VITE_AUTH_API_URL || "http://localhost:4000"}/api/auth/reset-password`,
         {
           method: "POST",
           headers: {

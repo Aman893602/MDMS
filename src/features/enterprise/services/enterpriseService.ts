@@ -10,11 +10,27 @@ import type {
   UserStatistics,
   Zone,
   ZoneConsumption,
+  ConsumptionReport,
+  Period,
 } from '../types/enterprise';
 
 type Query = Record<string, string | number>;
 
-// All enterprise requests are GET requests. Forms never change db.json in Phase 1.
+const enterpriseAPI = axios.create({ baseURL: `${import.meta.env.VITE_AUTH_API_URL || 'http://localhost:4000'}/api/enterprise` });
+enterpriseAPI.interceptors.request.use(config => {
+  try { config.headers['X-User-Id'] = JSON.parse(localStorage.getItem('mdms.session') || '{}').id || ''; } catch { /* Sign-in is required by the server. */ }
+  return config;
+});
+async function enterpriseRead<T>(path: string, params: Query = {}, signal?: AbortSignal): Promise<T> {
+  return (await enterpriseAPI.get<T>(path, { params, signal })).data;
+}
+export async function saveEnterprise(path: string, data: unknown, create = false) {
+  try { return (await enterpriseAPI.request({ url: path, method: create ? 'POST' : 'PATCH', data })).data; }
+  catch (error) {
+    throw new Error(axios.isAxiosError(error) ? error.response?.data?.message || 'Cannot reach the enterprise server. Start npm run auth-server.' : 'Unable to save changes.', { cause: error });
+  }
+}
+export const getAnalytics = (period: Period, date: string, signal?: AbortSignal) => enterpriseRead<ConsumptionReport>('/analytics', { period, date }, signal);
 async function read<T>(path: string, params: Query = {}, signal?: AbortSignal): Promise<T> {
   try {
     const response = await API.get<T>(path, { params, signal });
@@ -26,11 +42,14 @@ async function read<T>(path: string, params: Query = {}, signal?: AbortSignal): 
     throw error;
   }
 }
-export const getZones = (signal?: AbortSignal) => read<Zone[]>('/zones', {}, signal);
-export const getZone = (id: string, signal?: AbortSignal) =>
-  read<Zone>(`/zones/${encodeURIComponent(id)}`, {}, signal);
+export const getZones = (signal?: AbortSignal) => enterpriseRead<Zone[]>('/zones', {}, signal);
+export const getZone = async (id: string, signal?: AbortSignal) => {
+  const zone = (await getZones(signal)).find(item => item.id === id);
+  if (!zone) throw new Response('Zone not found.', { status: 404 });
+  return zone;
+};
 export const getZonePage = (params: Query, signal?: AbortSignal) =>
-  read<PageResult<Zone>>('/zones', params, signal);
+  enterpriseRead<PageResult<Zone>>('/zone-page', params, signal);
 export const getUserPage = (params: Query, signal?: AbortSignal) =>
   read<PageResult<User>>('/users', params, signal);
 export const getMeterPage = (params: Query, signal?: AbortSignal) =>
@@ -41,10 +60,12 @@ export const getAuditPage = (params: Query, signal?: AbortSignal) =>
   read<PageResult<AuditLog>>('/auditLogs', params, signal);
 export const getAdmins = (signal?: AbortSignal) =>
   read<User[]>('/users', { 'role:in': 'ZoneAdmin,EnterpriseAdmin' }, signal);
-export const getZoneConsumption = (signal?: AbortSignal) =>
-  read<ZoneConsumption[]>('/enterpriseZoneConsumption', {}, signal);
+export const getZoneConsumption = async (signal?: AbortSignal): Promise<ZoneConsumption[]> => {
+  const report = await getAnalytics('month', new Date().toLocaleDateString('en-CA'), signal);
+  return report.totals.map(zone => ({ id: zone.id, zoneId: zone.id, name: zone.name, averageMonthlyConsumption: zone.units, monthly: [] }));
+};
 export const getUserStatistics = (signal?: AbortSignal) =>
-  read<UserStatistics[]>('/enterpriseUserStatistics', {}, signal);
+  enterpriseRead<UserStatistics[]>('/user-statistics', {}, signal);
 export const getSettings = (signal?: AbortSignal) =>
   read<EnterpriseSettings>('/settings/ES-001', {}, signal);
 export async function getDashboard(signal?: AbortSignal) {

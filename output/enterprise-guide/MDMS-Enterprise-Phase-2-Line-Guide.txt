@@ -1,0 +1,427 @@
+MDMS ENTERPRISE PHASE 2 - FLOW AND LINE REFERENCE
+
+Purpose: Your enterprise module manages all zones, existing meters and accounts; shows consumption and alerts; records changes; and stores policies. Phase 2 changes the main enterprise forms from validation-only previews to persistent operations.
+
+How to use this guide: Open the exact relative path shown below a section title. In VS Code press Ctrl+G and enter the listed line. Each entry identifies the current physical starting line of an operation; its following lines complete that block. Closing braces/import boilerplate are grouped with their operation. Some current source lines contain multiple operations.
+
+Version: Verified against the integrated Enterprise Phase 2 files on 8 December 2026. Later edits can shift line numbers. Use the matching feature branch to follow these references.
+
+Read flow: Sidebar click -> route -> guarded loader (or chart effect) -> service -> API -> response -> React table/chart. The browser does not read the db.json file directly.
+
+Write flow: Form submission -> FormData -> useSave -> saveEnterprise -> Express validation -> JSON Server POST/PATCH -> db.json -> audit entry -> success feedback -> loader revalidation -> updated UI.
+
+Two APIs: Port 3000 is JSON Server: users, meters, alerts, auditLogs, settings, notifications and preferences. Port 4000 is Express: coordinated enterprise writes, live zone summaries, analytics, credential email and password reset.
+
+Zone creation example: Zones.tsx collects zone/admin details. saveEnterprise sends POST. Express uses IDs returned by JSON Server to link the zone and new admin, writes audit/notification records and emails credentials. On failure it attempts rollback; on success the frontend closes the dialog and reloads the table.
+
+Chart example: A changed period/date updates the URL. ConsumptionPanel requests analytics. Express filters hourlyReadings by date, links meterId to meters.zoneId and sums units. React receives ready-to-display buckets and exact totals.
+
+Tables: Search/filter/sort/page values stay in the URL. The API returns a page and total count. React renders that page; it does not load every enterprise table row just to filter it. Export intentionally fetches every matching page.
+
+Important boundaries: Google Maps still requires your trainer's key and live verification. SMTP tests captured email; actual Ethereal delivery needs a separate check. Saved settings do not implement automatic deletion, logout, translation or SMS delivery. JSON Server and X-User-Id remain demo security. Automatic auditing here covers enterprise API mutations; teammates must integrate their own user-write paths.
+
+What to say: My Phase 2 work connects the enterprise screens to persistent APIs. I added coordinated zone/admin creation, validated edits and status changes, automatic enterprise audit entries, exports, reading-based charts and notifications. Shared routing returns users to the correct page and limits the zone workspace to the assigned zone.
+
+1. Navigation: where one page changes to another
+FILE: src/shared/layout/navigation.ts
+Line 2: Icons come from the lucide-react imports at the top of this file.
+Line 16: Defines the sidebar menu for each role.
+Line 18: Enterprise dashboard link and icon.
+Line 19: Zone Management link and icon.
+Line 20: Enterprise Meter Management link and icon.
+Line 21: User & Role Management link and icon.
+Line 22: Reports & Analytics link and icon.
+Line 23: Enterprise Alerts link and icon.
+Line 24: Audit Logs link and icon.
+Line 25: Enterprise Settings link and icon.
+
+2. URL-to-screen routing
+FILE: src/app/routes.tsx
+Line 12: Downloads a page only when needed; collects its component and optional data loader.
+Line 15: Checks the saved session before requesting protected page data.
+Line 20: Unauthenticated access redirects to login and remembers the requested URL.
+Line 21: Identifies the required role from the URL; the following check rejects the wrong role.
+Line 23: Runs the page loader after the session/role checks.
+Line 67: Wraps enterprise pages in the frontend role guard.
+Line 70: Parent enterprise route; the next line supplies the shared layout.
+Line 76: Maps dashboard to the enterprise page imported immediately below it.
+Line 80: Maps zones to the enterprise page imported immediately below it.
+Line 84: Maps zones/:zoneId to the enterprise page imported immediately below it.
+Line 88: Maps meters to the enterprise page imported immediately below it.
+Line 92: Maps users to the enterprise page imported immediately below it.
+Line 96: Maps reports to the enterprise page imported immediately below it.
+Line 100: Maps alerts to the enterprise page imported immediately below it.
+Line 104: Maps audit-logs to the enterprise page imported immediately below it.
+Line 108: Maps settings to the enterprise page imported immediately below it.
+Line 209: Shared Profile & Settings route, also used by the enterprise administrator.
+
+3. Shared sidebar, header and page area
+FILE: src/shared/layout/AppLayout.tsx
+Line 40: Chooses the workspace role supplied by the route.
+Line 46: Reads the authenticated account and logout action from Context.
+Line 56: Finds the current menu label for the breadcrumb.
+Line 71: Clears the session, closes mobile navigation and returns to login.
+Line 107: Displays the role; replaces the old Phase 1 role-switch dropdown.
+Line 112: Builds sidebar links from the menu definitions.
+Line 115: Clicking this NavLink changes the URL to the selected role/page.
+Line 189: Mounts the enterprise/end-user notification menu using the logged-in user ID.
+Line 221: The currently selected child page appears here. Navigation keeps the surrounding layout.
+
+4. Data requests: JSON Server versus enterprise API
+FILE: src/features/enterprise/services/enterpriseService.ts
+Line 19: Creates the Axios client for port 4000 /api/enterprise, with an optional environment override.
+Line 20: Adds the stored account ID as X-User-Id to enterprise requests. This is a demo identity check.
+Line 24: Performs an enterprise GET request and returns the response body.
+Line 27: Sends POST when create=true; otherwise PATCH. Converts API failures to readable form errors.
+Line 33: Requests a period/date report calculated by the backend.
+Line 34: Uses the shared JSON Server client for ordinary collection reads; handles missing records.
+Line 45: Loads zones with live counts from Express.
+Line 46: Selects one enriched zone by ID; missing zones produce a 404.
+Line 51: Loads a filtered/sorted/paginated zone table from Express.
+Line 53: Fetches one page from the users collection in JSON Server.
+Line 55: Fetches one page from meters.
+Line 57: Fetches one page from alerts.
+Line 59: Fetches one page from auditLogs.
+Line 63: Converts current-month analytics totals into the format used by the meter chart and map. The legacy averageMonthlyConsumption property now holds this month's total.
+Line 67: Requests yearly statistics calculated from account dates/status history.
+Line 69: Reads the enterprise settings record ES-001.
+Line 71: Loads zones, meter count, open critical alerts and current-month consumption together.
+Line 84: Converts URL search/page/sort to API parameters; uses eight rows per table page and allowed sort fields.
+
+5. Shared data client
+FILE: src/services/http.ts
+Line 3: Creates the shared Axios instance used by the project.
+Line 4: Defaults to JSON Server at localhost:3000. The browser does not directly import db.json.
+
+6. Save, feedback and automatic refresh
+FILE: src/features/enterprise/hooks/useSave.ts
+Line 5: Prevents a second save while the first is still running.
+Line 6: Busy state disables forms/buttons.
+Line 7: Stores a success or error message.
+Line 8: Obtains React Router's loader-refresh function.
+Line 9: Common wrapper around a form's save request.
+Line 15: Waits for the actual backend save; validation alone is not treated as success.
+Line 16: Shows success only after the save resolves.
+Line 17: Runs the page callback, normally closing the dialog.
+Line 18: Reloads the page data so the table reflects the stored changes.
+Line 19: Asks the notification menu to refresh after a mutation.
+Line 20: Keeps errors visible instead of showing a false success.
+Line 22: Releases the save lock and enables the controls again.
+
+7. Zone Management: opening and saving the form
+FILE: src/features/enterprise/pages/Zones.tsx
+Line 14: Builds the name/status/sort/page query and loads the zone table.
+Line 22: Reads the loader result used by the screen.
+Line 24: null closes the form; new opens Add; a Zone object opens Edit.
+Line 25: Holds the zone whose activation/deactivation confirmation is open.
+Line 26: Connects this screen to the shared save wrapper.
+Line 27: Distinguishes editing an existing zone from creating a new one.
+Line 29: Handles submission and prevents a normal browser form reload.
+Line 31: Collects named form inputs.
+Line 33: Chooses POST /zones for Add or PATCH /zones/id for Edit; refreshes data and closes on success.
+Line 42: Add zone button clears previous feedback and opens the empty dialog.
+Line 49: Shows the search/status controls; submission changes URL parameters.
+Line 59: Renders the returned page, total count, columns and pagination.
+Line 70: Zone-name link opens details for this zone ID.
+Line 98: Edit action opens the form with that row's values.
+Line 99: Status action opens a separate confirmation dialog.
+Line 110: Chooses Add/Edit dialog title.
+Line 113: Disables form fields while saving; the enclosing form displays API feedback.
+Line 117: Zone name: required with a minimum length and non-whitespace validation.
+Line 124: Edit keeps the existing administrator; Add displays new administrator fields.
+Line 125: New administrator name input.
+Line 126: New administrator email input; uniqueness is checked by the backend.
+Line 127: New administrator phone input and browser format validation.
+Line 131: Latitude input; also limits values to -90 through 90.
+Line 132: Longitude input; limits values to -180 through 180.
+Line 138: Location input populated from the selected zone when editing.
+Line 147: Pincode input with six-digit Indian pincode validation below it.
+Line 159: Description input with required/minimum length checks.
+Line 173: Submit button changes to Saving while the request is pending.
+Line 179: Only renders the status dialog when a row has been selected.
+Line 187: Explains total/affected meters and that reactivation does not automatically reactivate meters.
+Line 196: Confirm sends the new status; the backend performs meter changes and audit logging.
+
+8. Zone details: one zone only
+FILE: src/features/enterprise/pages/ZoneDetails.tsx
+Line 9: Reads the route zone ID and tab from the URL.
+Line 12: Fetches the selected zone and its live counts.
+Line 21: Adds the zone constraint to table requests.
+Line 23: Loads meters only when the meters tab is selected.
+Line 24: Loads users only when the users tab is selected.
+Line 35: Displays zone name, location, administrator and status.
+Line 41: Displays total meters; the next two lines show active meters and customers.
+Line 46: Tab links change the URL and trigger the loader again.
+Line 54: Search input changes meaning according to the selected tab.
+Line 56: Meters table.
+Line 79: Users table.
+
+9. Meter Management screen
+FILE: src/features/enterprise/pages/Meters.tsx
+Line 17: Loads one filtered meter page, zone choices and current-month consumption.
+Line 40: Tracks selected meter and view/edit/status mode.
+Line 53: Owner search, zone filter and status filter.
+Line 75: Reuses the shared table and enables the enterprise zone column.
+Line 80: View action selects the meter for its detail dialog.
+Line 83: Edit action opens MeterDialog in edit mode.
+Line 84: Status action opens its confirmation mode.
+Line 86: Displays current-month zone consumption beneath the table.
+Line 91: Mounts the dialog; successful save closes it and sets the page success message.
+
+10. Meter dialog: actual edits and status changes
+FILE: src/features/enterprise/components/MeterDialog.tsx
+Line 20: Uses the same save/error/refresh behavior as Zones.
+Line 21: Collects form values and PATCHes the selected meter.
+Line 33: Read-only facts: owner, zone, address, installation date, tariff and reading.
+Line 28: Shows the editable installation-details form.
+Line 58: Meter number input; backend checks uniqueness.
+Line 62: Installation-address input.
+Line 67: Tariff-category selection.
+Line 77: Installation date input; backend rejects invalid/future dates.
+Line 81: Explains that owner and zone assignments are preserved.
+Line 88: Shows the intended Active/Inactive change.
+Line 98: Confirmation sends status to the backend and refreshes on success.
+Line 105: Displays API validation or saving errors within the dialog.
+
+11. User & Role Management
+FILE: src/features/enterprise/pages/Users.tsx
+Line 20: Loads the requested Admins/Consumers page, zones and calculated yearly statistics.
+Line 24: Restricts the table to administrator roles or Customer according to the tab.
+Line 39: Selected account for Edit.
+Line 40: Selected account for status confirmation.
+Line 42: Selected chart year.
+Line 43: Finds the backend result for that year.
+Line 44: Converts active/inactive counts into the two pie-chart slices.
+Line 55: Admins and Consumers tabs; customer creation is not offered here.
+Line 63: Name, zone and status filters.
+Line 85: User rows, roles, zone names, status and actions.
+Line 141: Year dropdown changes the selected calculated result.
+Line 158: Recharts donut displays the two status counts.
+Line 180: Opens the selected account's edit dialog.
+Line 182: Collects name/email/phone, PATCHes the account, then closes and refreshes.
+Line 192: Status confirmation warns that deactivated accounts cannot log in.
+Line 195: Saves activation/deactivation; backend records dates/history and an audit entry.
+Line 197: View action displays account details without editing.
+
+12. Enterprise dashboard
+FILE: src/features/enterprise/pages/Dashboard.tsx
+Line 10: Requests dashboard information before rendering.
+Line 13: Reads zones, open critical alerts and current-month consumption.
+Line 28: Card counts zones with Active status.
+Line 34: Card sums live active-meter counts from the zones.
+Line 40: Card uses the total matching open critical alerts, not only the visible recent rows.
+Line 47: Embeds the same reading-based chart used on Reports.
+Line 54: Lists the recent critical-alert rows.
+Line 70: Supplies API-derived zone coordinates/counts and monthly consumption to the map.
+Line 77: Builds zone cards; each links to its zone details screen.
+
+13. Reports page
+FILE: src/features/enterprise/pages/Reports.tsx
+Line 6: Report title and explanation.
+Line 7: All period controls, requests, chart and totals are delegated to the shared panel.
+
+14. Chart flow: period control to rendered bars
+FILE: src/features/enterprise/components/ConsumptionPanel.tsx
+Line 9: Reads period/date from the URL, so refresh keeps the selection.
+Line 11: Validates the selected period; defaults to month.
+Line 12: Uses the selected date or today.
+Line 13: Stores loading/error/report state.
+Line 15: Loads again when period, date or retry changes.
+Line 16: Allows obsolete/unmounted requests to be cancelled.
+Line 19: Requests calculated totals from Express; stores the result only if not cancelled.
+Line 25: Updates URL parameters when the user changes period/date.
+Line 30: Day/Week/Month/Year selector.
+Line 33: Date input selects the reference calendar date.
+Line 27: Loading message.
+Line 36: Error message and Retry button.
+Line 39: Explicit empty-period explanation.
+Line 41: Makes the bar chart resize with its card; data comes from report.rows.
+Line 43: Creates one coloured series per zone.
+Line 47: Lists exact per-zone totals in the table below the chart.
+
+15. Google Map and missing-key behavior
+FILE: src/features/enterprise/components/ZoneMap.tsx
+Line 6: Loads the external Google Maps script once and handles timeout/network errors.
+Line 25: Reads VITE_GOOGLE_MAPS_API_KEY from frontend environment configuration.
+Line 27: Skips the external map request when no key is configured.
+Line 31: Loads map/marker libraries and creates the map.
+Line 40: Sets the default centre, zoom and map ID.
+Line 43: Creates a marker for each zone that has coordinates.
+Line 47: Makes markers red.
+Line 49: Builds the popup from the zone name/status, active users, monthly usage and critical alerts.
+Line 58: Opens the popup on click; the next line supports hover.
+Line 62: Adjusts the viewport to include the available zone markers.
+Line 66: Cleans up markers/listeners when dependencies change or the map unmounts.
+Line 70: Shows the trainer-key explanation instead of an empty/broken map.
+
+16. Enterprise alerts
+FILE: src/features/enterprise/pages/Alerts.tsx
+Line 11: Builds title, zone, severity, status, sort and pagination parameters.
+Line 27: Stores the alert selected for its details dialog.
+Line 34: Displays search and filter controls.
+Line 65: Displays the server-returned alert page.
+Line 111: Shows details of the selected alert. No automatic alert generation is implemented here.
+
+17. Audit Logs screen and export buttons
+FILE: src/features/enterprise/pages/AuditLogs.tsx
+Line 11: Uses auditQuery for the same filters used by exports.
+Line 18: Tracks export progress and disables export buttons.
+Line 20: Calls the export helper and reports the exported count or error.
+Line 30: CSV and PDF buttons select the output format.
+Line 34: Actor-name, result and UTC date-range controls.
+Line 52: Shows timestamp, actor, action, resource and result.
+
+18. Export implementation
+FILE: src/features/enterprise/services/auditExport.ts
+Line 4: Builds actor/result/date filters and validated sort order.
+Line 14: Escapes quoted text and protects against spreadsheet formula prefixes.
+Line 19: Starts an export from the current browser URL.
+Line 23: Fetches all matching API pages, not just the eight rows on screen.
+Line 28: Reports an empty export rather than downloading a misleading file.
+Line 30: Builds a UTF-8 CSV with headings and escaped rows.
+Line 32: Creates a downloadable browser Blob; subsequent lines click the download and release its URL.
+Line 36: Loads jsPDF and AutoTable only when a PDF is requested.
+Line 41: Writes matching audit records as a real PDF table.
+Line 42: Downloads the generated PDF.
+
+19. Enterprise Settings
+FILE: src/features/enterprise/pages/Settings.tsx
+Line 8: Loads the persisted ES-001 enterprise settings.
+Line 13: Collects the form, converts checkbox presence to booleans and saves through Express.
+Line 26: Uses the latest saved settings as form defaults and disables fields while saving.
+Line 37: Retention value with minimum/maximum bounds.
+Line 48: Stores timeout policy; automatic inactivity logout is not enabled.
+Line 59: Stores audit retention policy; does not delete records.
+Line 76: Saved timezone choice.
+Line 83: Saved language preference; does not translate the application.
+Line 91: Saved currency preference.
+Line 107: Enterprise default email-notification preference.
+Line 115: Enterprise default SMS preference; no SMS provider is connected.
+Line 127: Submits the form and displays progress.
+
+20. Notification dropdown
+FILE: src/shared/components/NotificationBell.tsx
+Line 13: Fetches five latest notifications and a separate unread total, scoped to userId.
+Line 26: Refreshes when the window is focused; the next listener handles saved-action notification updates.
+Line 30: Marks one notification read, or fetches all unread records belonging to this user and marks them read.
+Line 43: Bell icon and real unread count.
+Line 49: Marks all unread notifications, including those outside the five recent rows.
+Line 51: Renders recent titles/messages/timestamps and individual Mark as read controls.
+
+21. Personal notification preferences
+FILE: src/shared/components/NotificationPreferencesForm.tsx
+Line 12: Loads this account's saved preferences or unsaved defaults.
+Line 15: Prevents page reload and collects the two checkboxes.
+Line 20: Persists the choices and displays success/error feedback.
+Line 27: Personal email checkbox.
+Line 28: Personal SMS checkbox.
+
+22. Notification storage service
+FILE: src/features/end-user/services/notificationService.ts
+Line 23: PATCHes isRead=true and status=Read on the selected notification.
+Line 37: Updates only unread records from the supplied user-scoped list.
+Line 52: GETs preferences by userId; missing records produce defaults without creating duplicates during loading.
+Line 79: Creates a preferences record on first save, or PATCHes the existing record using its returned ID.
+
+23. Shared frontend building blocks
+FILE: src/shared/components/DataTable.tsx
+Line 23: Reads current page and sort from URL parameters.
+Line 26: Changes sort/page in the URL; sorting returns to the first page.
+Line 38: Builds headers and sortable-column buttons.
+Line 69: Renders each row using column render functions.
+Line 80: Shows total records and Previous/Next pagination controls.
+
+24. Shared filter submission
+FILE: src/shared/components/TableFilters.tsx
+Line 4: Shared search/filter wrapper: URL-backed GET submission allows the route loader to fetch matching rows.
+
+25. Dialog and save feedback
+FILE: src/shared/components/Modal.tsx
+Line 15: Opens a native modal dialog; cleanup closes it.
+Line 23: Prevents the browser's automatic Escape close and asks the caller whether closing is allowed.
+Line 24: Clicking the dialog backdrop invokes the caller's close handler.
+
+26. Feedback rendering
+FILE: src/shared/components/Feedback.tsx
+Line 5: Displays success/error text with an accessible status/alert role and an optional Dismiss button.
+
+27. Login and requested-page return
+FILE: src/features/auth/pages/AuthPages.tsx
+Line 54: Reads credentials and sets submitting/error state.
+Line 67: Calls Context login; account validation happens in authService.
+Line 71: Recovers a page remembered by ProtectedRoute.
+Line 73: Recovers a page remembered by the loader guard.
+Line 75: Returns to an allowed requested page or the account's dashboard.
+Line 147: Sends the forgot-password request to Express; only a successful response shows the sent state.
+Line 250: Validates reset fields and submits token/password to Express.
+
+28. Session storage and login checks
+FILE: src/features/auth/context/AuthContext.tsx
+Line 29: Restores the saved session when the app starts.
+Line 56: Runs account authentication, saves mdms.session and updates React Context.
+Line 72: Removes stored session/role/zone information and clears Context.
+
+29. Account validation
+FILE: src/features/auth/services/authService.ts
+Line 41: Reads the user matching the email from JSON Server.
+Line 55: Rejects an unknown email.
+Line 59: Rejects a deactivated account.
+Line 65: Compares the demo plaintext password; this is not production authentication.
+Line 69: Also rejects login when the assigned zone is inactive.
+
+30. Profile and personal settings
+FILE: src/shared/pages/ProfileSettings.tsx
+Line 17: Identifies the currently signed-in account.
+Line 42: Loads this account's editable profile.
+Line 68: Handles profile and password form submissions.
+Line 102: Saves validated name/phone values.
+Line 155: Verifies and changes the current account's password.
+Line 269: Notifications tab renders the separate persistent preferences form.
+
+31. Enterprise profile requests
+FILE: src/features/auth/services/profileService.ts
+Line 23: Reads the user record from JSON Server.
+Line 36: Enterprise profile edits use saveEnterprise so the change receives an audit entry.
+Line 54: Enterprise password changes go to /password on the enterprise API; other roles retain their existing service flow.
+
+32. Assigned-zone coordination
+FILE: src/features/zone/ZoneAdminContext.tsx
+Line 14: Takes the zone ID from the signed-in zone account, not a freely editable demo selection.
+Line 21: Requests the zone matching both the signed-in administrator and assigned zone ID.
+Line 34: Prevents displaying zone data loaded for a previous session. Backend authorization is still needed for a production API.
+
+33. TypeScript data contracts
+FILE: src/features/enterprise/types/enterprise.ts
+Line 1: Describes paginated API results.
+Line 10: Describes a zone, counts and optional coordinates.
+Line 27: Describes account-table fields and role names.
+Line 37: Describes alert rows.
+Line 47: Describes audit records used by the table/export.
+Line 71: Restricts chart periods to day/week/month/year.
+Line 72: Describes computed report rows, totals, range and reading count.
+Line 81: Describes the saved policy/default fields.
+
+34. Backend handoff: where frontend saves go
+FILE: server/routes/enterpriseRoutes.js
+Line 33: Looks up the supplied actor ID and checks for an active enterprise role.
+Line 46: Serializes enterprise writes and attempts rollback when a related write/email fails.
+Line 113: Creates the zone, creates its administrator using returned IDs, logs both actions, creates a notification and sends credentials email.
+Line 131: Edits names/coordinates or status; zone deactivation also deactivates active meters.
+Line 149: Validates edits/status, keeps related names current and records user audit/history entries.
+Line 171: Checks single-owner/same-zone relationships and saves meter edits/status.
+Line 192: Validates and saves enterprise policies/defaults.
+Line 208: Checks the current password and logs a successful enterprise password change.
+
+35. Where chart numbers actually come from
+FILE: server/services/enterpriseAnalytics.js
+Line 2: Determines the requested day, Monday-Sunday week, calendar month or year.
+Line 13: Sums hourly units by meter's zone into 24/7/5/12 buckets. Uses units, not cumulative reading values.
+Line 38: Uses creation/deactivation dates and status history to calculate counts at year-end or now.
+
+36. Styling added for Phase 2
+FILE: src/shared/styles/workspace.css
+Line 986: Keeps disabled fieldsets visually consistent with the existing forms.
+Line 988: Styles success/error feedback with the Dismiss control.
+Line 989: Lays out the chart period/date controls.
+Line 992: Sets the map display height and rounded edges.
+Line 996: Positions and sizes the header dropdown; following rules style its messages.
