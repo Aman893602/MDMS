@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bell } from "lucide-react";
-import { getNotificationsForAdmin, setNotificationRead, type ZoneNotification } from "../services/notificationService";
+import { getNotificationsForZoneAdmin, setNotificationRead, type ZoneNotification } from "../services/notificationService";
 import { useAuth } from "../../auth/context/AuthContext";
+import { useZoneAdmin } from "../useZoneAdmin";
+import { getZoneSettings } from "../services/reportService";
 
 export default function ZoneNotificationBell() {
   const { user } = useAuth();
+  const { zoneId } = useZoneAdmin();
   const adminId = user?.role === "zone" ? user.id : "";
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [items, setItems] = useState<ZoneNotification[]>([]);
@@ -19,10 +22,25 @@ export default function ZoneNotificationBell() {
   }, []);
 
   useEffect(() => {
-    if (!adminId) return;
-    getNotificationsForAdmin(adminId).then(({ data }) => { setItems(data); setError(""); })
-      .catch(() => setError("Notifications could not be loaded."));
-  }, [adminId]);
+    if (!adminId || !zoneId) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const settings = await getZoneSettings(zoneId);
+        if (!settings.data[0]?.dashboardNotifications) {
+          if (active) setItems([]);
+          return;
+        }
+        const { data } = await getNotificationsForZoneAdmin(adminId, zoneId);
+        if (active) { setItems(data); setError(""); }
+      } catch {
+        if (active) setError("Notifications could not be loaded.");
+      }
+    };
+    void load();
+    const interval = window.setInterval(() => void load(), 10_000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [adminId, zoneId]);
 
   async function markRead(notification: ZoneNotification, isRead = true) {
     if (!adminId) return;

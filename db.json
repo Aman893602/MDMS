@@ -448093,6 +448093,141 @@
       "createdAt": "2026-11-24T18:41:00",
       "source": "Meter Monitoring",
       "zoneName": "Puttur Rural"
+    },
+    {
+      "id": "8RuaphxpsfA",
+      "zoneId": "Z001",
+      "meterId": "M0002",
+      "customerId": "C001",
+      "userId": "C001",
+      "title": "Abnormal reading frequency",
+      "message": "Only 0 readings received in 7 days; expected at least 8.",
+      "severity": "High",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:14.717Z"
+    },
+    {
+      "id": "jxWculQwXIE",
+      "zoneId": "Z001",
+      "meterId": "M0006",
+      "customerId": "C005",
+      "userId": "C005",
+      "title": "Low consumption threshold crossed",
+      "message": "9.5 kWh consumed; low threshold is 10 kWh.",
+      "severity": "Medium",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:14.873Z"
+    },
+    {
+      "id": "Q3SFCa6IAuA",
+      "zoneId": "Z001",
+      "meterId": "M0006",
+      "customerId": "C005",
+      "userId": "C005",
+      "title": "Low consumption threshold crossed",
+      "message": "9.5 kWh consumed; low threshold is 10 kWh.",
+      "severity": "Medium",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:15.175Z"
+    },
+    {
+      "id": "me4TGkZG0wQ",
+      "zoneId": "Z001",
+      "meterId": "M0007",
+      "customerId": "C005",
+      "userId": "C005",
+      "title": "Abnormal reading frequency",
+      "message": "Only 0 readings received in 7 days; expected at least 8.",
+      "severity": "High",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:15.179Z"
+    },
+    {
+      "id": "eRkzs0XuijQ",
+      "zoneId": "Z001",
+      "meterId": "M0012",
+      "customerId": "C009",
+      "userId": "C009",
+      "title": "Abnormal reading frequency",
+      "message": "Only 0 readings received in 7 days; expected at least 8.",
+      "severity": "High",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:15.549Z"
+    },
+    {
+      "id": "m4l-4K4HQbo",
+      "zoneId": "Z001",
+      "meterId": "M0007",
+      "customerId": "C005",
+      "userId": "C005",
+      "title": "Abnormal reading frequency",
+      "message": "Only 0 readings received in 7 days; expected at least 8.",
+      "severity": "High",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:15.552Z"
+    },
+    {
+      "id": "QYve82Oy8BE",
+      "zoneId": "Z001",
+      "meterId": "M0012",
+      "customerId": "C009",
+      "userId": "C009",
+      "title": "Abnormal reading frequency",
+      "message": "Only 0 readings received in 7 days; expected at least 8.",
+      "severity": "High",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:16.092Z"
+    },
+    {
+      "id": "O7FeBHq_ki8",
+      "zoneId": "Z001",
+      "meterId": "M0013",
+      "customerId": "C010",
+      "userId": "C010",
+      "title": "Low consumption threshold crossed",
+      "message": "9.9 kWh consumed; low threshold is 10 kWh.",
+      "severity": "Medium",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:16.095Z"
+    },
+    {
+      "id": "d6h8TiZaYQU",
+      "zoneId": "Z001",
+      "meterId": "M0016",
+      "customerId": "C012",
+      "userId": "C012",
+      "title": "Abnormal reading frequency",
+      "message": "Only 0 readings received in 7 days; expected at least 8.",
+      "severity": "High",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:16.499Z"
+    },
+    {
+      "id": "bKztYvmbJpg",
+      "zoneId": "Z001",
+      "meterId": "M0013",
+      "customerId": "C010",
+      "userId": "C010",
+      "title": "Low consumption threshold crossed",
+      "message": "9.9 kWh consumed; low threshold is 10 kWh.",
+      "severity": "Medium",
+      "status": "Open",
+      "createdAt": "2026-12-08T17:18:16.501Z"
+    },
+    {
+      "id": "j3O4MZ9_fKo",
+      "zoneId": "Z001",
+      "meterId": "M0016",
+      "customerId": "C012",
+      "userId": "C012",
+      "title": "Abnormal reading frequency",
+      "message": "Only 0 readings received in 7 days; expected at least 8.",
+      "severity": "High",
+      "status": "Resolved",
+      "createdAt": "2026-12-08T17:18:16.913Z",
+      "resolvedAt": "2026-12-08T17:19:47.187Z",
+      "resolvedBy": "ZA001",
+      "resolutionNotes": "verified the frequency check"
     }
   ],
   "notifications": [
@@ -448787,6 +448922,18 @@
       "result": "Success",
       "details": "Demo audit event for prototype activity tracking.",
       "actorName": "Puttur Rural Admin"
+    },
+    {
+      "id": "2uM38R53Hj0",
+      "actorId": "ZA001",
+      "actorRole": "ZoneAdmin",
+      "actorName": "Mangalore North Admin",
+      "action": "RESOLVE",
+      "resourceType": "Alert",
+      "resourceId": "j3O4MZ9_fKo",
+      "timestamp": "2026-12-08T17:19:47.595Z",
+      "result": "Success",
+      "details": "Z001: verified the frequency check"
     }
   ],
   "settings": [

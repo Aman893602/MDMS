@@ -17,6 +17,8 @@ import { getZoneForAdmin } from '../services/zoneService';
 import type { Meter } from '../types/meter';
 import { useZoneAdmin } from '../useZoneAdmin';
 import { downloadCsv, parseCsv, type CsvRow } from '../utils/csv';
+import { useAuth } from '../../auth/context/AuthContext';
+import { createZoneAuditLog } from '../services/auditService';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const search = new URL(request.url).searchParams;
@@ -61,6 +63,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function MeterManagement() {
   const { meters, users } = useLoaderData<typeof loader>();
   const { zoneId, zoneName } = useZoneAdmin();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { revalidate } = useRevalidator();
   const location = useLocation();
@@ -113,7 +116,7 @@ export default function MeterManagement() {
     setSaving(true);
     setFormError('');
     try {
-      await saveZoneMeter(zoneId, {
+      const saved = await saveZoneMeter(zoneId, {
         meterNumber: String(form.get('meterNumber') ?? ''),
         customerId: String(form.get('customerId') ?? ''),
         address: String(form.get('address') ?? ''),
@@ -121,6 +124,16 @@ export default function MeterManagement() {
         installedDate: String(form.get('installedDate') ?? ''),
         tariffCategory: String(form.get('tariffCategory') ?? 'Residential'),
       }, selected?.id);
+      if (user) await createZoneAuditLog({
+        actorId: user.id,
+        actorName: user.name,
+        actorRole: "ZoneAdmin",
+        action: selected ? "UPDATE" : "CREATE",
+        resourceType: "Meter",
+        resourceId: selected?.id ?? saved.data.id,
+        zoneId,
+        details: selected ? "Meter details updated." : "Meter created.",
+      });
       setModal(null);
       setNotice(`Meter ${selected ? 'updated' : 'created'} successfully.`);
       revalidate();
@@ -136,6 +149,16 @@ export default function MeterManagement() {
     if (nextStatus === 'Inactive' && !window.confirm(`Deactivate meter ${meter.id}?`)) return;
     try {
       await updateMeterStatus(zoneId, meter.id, nextStatus);
+      if (user) await createZoneAuditLog({
+        actorId: user.id,
+        actorName: user.name,
+        actorRole: "ZoneAdmin",
+        action: nextStatus === "Active" ? "ACTIVATE" : "DEACTIVATE",
+        resourceType: "Meter",
+        resourceId: meter.id,
+        zoneId,
+        details: `Meter status changed to ${nextStatus}.`,
+      });
       setNotice(`Meter ${meter.id} ${nextStatus === 'Active' ? 'activated' : 'deactivated'}.`);
       revalidate();
     } catch {
@@ -199,6 +222,16 @@ export default function MeterManagement() {
     }
     setImporting(false);
     setCsvSummary(`Imported ${imported}; skipped or failed ${failed}.${rowFailures.length ? ` ${rowFailures.join(' ')}` : ''}`);
+    if (user) await createZoneAuditLog({
+      actorId: user.id,
+      actorName: user.name,
+      actorRole: "ZoneAdmin",
+      action: "IMPORT",
+      resourceType: "Meter",
+      resourceId: csvFileName || "CSV",
+      zoneId,
+      details: `CSV import completed: ${imported} imported, ${failed} skipped or failed.`,
+    });
     setNotice(`CSV import finished: ${imported} imported, ${failed} skipped or failed.`);
     setExistingMeters((current) => [...current]);
     revalidate();
@@ -208,6 +241,16 @@ export default function MeterManagement() {
     try {
       const result = await getMetersForZoneExport(zoneId, search.get('search') ?? '', search.get('status') ?? '');
       downloadCsv('zone-meters.csv', ['Meter ID', 'Meter number', 'Customer ID', 'Owner name', 'Address', 'Zone ID', 'Status', 'Installed date', 'Tariff category', 'Last reading (kWh)'], result.data.map((meter) => [meter.id, meter.meterNumber, meter.customerId, meter.ownerName ?? '', meter.address, meter.zoneId, meter.status, meter.installedDate, meter.tariffCategory, meter.lastReading]));
+      if (user) await createZoneAuditLog({
+        actorId: user.id,
+        actorName: user.name,
+        actorRole: "ZoneAdmin",
+        action: "EXPORT",
+        resourceType: "Meter",
+        resourceId: "zone-meters.csv",
+        zoneId,
+        details: `Exported ${result.data.length} filtered meters.`,
+      });
       setNotice(`Exported ${result.data.length} filtered meters.`);
     } catch {
       setNotice('Could not export meter data. Please try again.');
@@ -222,6 +265,16 @@ export default function MeterManagement() {
     setBulkSaving(true);
     const results = await Promise.allSettled(active.map((meter) => updateMeterStatus(zoneId, meter.id, 'Inactive')));
     const changed = results.filter((result) => result.status === 'fulfilled').length;
+    if (user) await createZoneAuditLog({
+      actorId: user.id,
+      actorName: user.name,
+      actorRole: "ZoneAdmin",
+      action: "DEACTIVATE",
+      resourceType: "Meter",
+      resourceId: selectedIds.join(","),
+      zoneId,
+      details: `Bulk deactivation completed: ${changed} deactivated.`,
+    });
     setSelection({ zoneId, ids: [] });
     setNotice(`Deactivated ${changed} meter${changed === 1 ? '' : 's'}${changed < active.length ? `; ${active.length - changed} failed` : ''}.`);
     setBulkSaving(false);
