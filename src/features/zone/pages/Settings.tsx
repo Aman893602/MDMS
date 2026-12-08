@@ -2,11 +2,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { getZoneSettings, saveZoneSettings } from "../services/reportService";
 import type { ZoneSettings } from "../types/settings";
 import { useZoneAdmin } from "../useZoneAdmin";
+import { useAuth } from "../../auth/context/AuthContext";
+import { createZoneAuditLog } from "../services/auditService";
 
 const defaults: ZoneSettings = { id: "", zoneId: "", highConsumption: 500, lowConsumption: 10, abnormalFrequency: 5, inactiveDuration: 30, emailNotifications: true, smsNotifications: false, dashboardNotifications: true };
 
 function Settings() {
   const { zoneId } = useZoneAdmin();
+  const { user } = useAuth();
   const [settings, setSettings] = useState<ZoneSettings>(defaults);
   const [loadedZoneId, setLoadedZoneId] = useState("");
   const loading = loadedZoneId !== zoneId;
@@ -33,6 +36,16 @@ function Settings() {
     setNotice("");
     try {
       await saveZoneSettings(settings);
+      if (user) await createZoneAuditLog({
+        actorId: user.id,
+        actorName: user.name,
+        actorRole: "ZoneAdmin",
+        action: "UPDATE",
+        resourceType: "ZoneSettings",
+        resourceId: settings.id || `ZS-${zoneId}`,
+        zoneId,
+        details: "Zone alert thresholds and notification preferences updated.",
+      });
       setNotice("Zone settings saved successfully.");
     } catch {
       setNotice("Could not save zone settings. Please try again.");
