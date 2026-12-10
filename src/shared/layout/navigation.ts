@@ -4,6 +4,7 @@ import {
   ChartColumn,
   ClipboardList,
   Gauge,
+  History,
   LayoutDashboard,
   Receipt,
   Settings,
@@ -35,6 +36,7 @@ export const menus = {
   user: [
     { path: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: 'bills', label: 'Bills & Payments', icon: Receipt },
+    { path: 'payments', label: 'Payment History', icon: History },
     { path: 'meter-data', label: 'Meter Data', icon: Gauge },
     { path: 'alerts', label: 'Alerts', icon: Bell },
   ],

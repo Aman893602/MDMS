@@ -1,6 +1,7 @@
 
 import API from "../../../services/http";
 import { saveEnterprise } from '../../enterprise/services/enterpriseService';
+import { recordEndUserAudit } from '../../end-user/services/auditService';
 
 export interface Profile {
   id: string;
@@ -32,20 +33,46 @@ export async function getProfile(
   return response.data;
 }
 
+/**
+ * Validates and keeps only the editable profile fields (name and phone).
+ * Protected fields such as id, email, role, zoneId, status and password are
+ * never sent, even if a caller passes them.
+ */
+export function sanitizeProfileUpdate(profileData: UpdateProfileData): UpdateProfileData {
+  const name = String(profileData?.name ?? '').trim();
+  const phone = String(profileData?.phone ?? '').trim();
+  if (name.length < 2 || name.length > 100) throw new Error('Please enter a valid name.');
+  if (!/^\+?[0-9\-\s]{10,18}$/.test(phone)) throw new Error('Please enter a valid phone number.');
+  return { name, phone };
+}
+
 // Update customer profile
 export async function updateProfile(
   userId: string,
   profileData: UpdateProfileData
 ): Promise<Profile> {
+  const changes = sanitizeProfileUpdate(profileData);
   const session = JSON.parse(localStorage.getItem('mdms.session') || '{}');
   if (session.role === 'enterprise') {
     const current = await getProfile(userId);
-    return saveEnterprise(`/users/${userId}`, { ...profileData, email: current.email });
+    return saveEnterprise(`/users/${userId}`, { ...changes, email: current.email });
   }
   const response = await API.patch<Profile>(
     `/users/${userId}`,
-    profileData
+    changes
   );
+
+  if (session.role === 'user') {
+    await recordEndUserAudit({
+      actorId: userId,
+      actorName: changes.name,
+      action: 'Profile updated',
+      resourceType: 'User',
+      resourceId: userId,
+      result: 'Success',
+      details: 'Name and phone number saved from Profile & Settings.',
+    });
+  }
 
   return response.data;
 }
@@ -68,6 +95,16 @@ export async function changePassword(
 
   // Verify current password
   if (response.data.password !== currentPassword) {
+    if (session.role === 'user') {
+      await recordEndUserAudit({
+        actorId: userId,
+        action: 'Password change',
+        resourceType: 'User',
+        resourceId: userId,
+        result: 'Failed',
+        details: 'Current password was incorrect.',
+      });
+    }
     throw new Error("Current password is incorrect.");
   }
 
@@ -82,4 +119,15 @@ export async function changePassword(
   await API.patch(`/users/${userId}`, {
     password: newPassword,
   });
+
+  if (session.role === 'user') {
+    await recordEndUserAudit({
+      actorId: userId,
+      action: 'Password change',
+      resourceType: 'User',
+      resourceId: userId,
+      result: 'Success',
+      details: 'Password changed from Profile & Settings.',
+    });
+  }
 }

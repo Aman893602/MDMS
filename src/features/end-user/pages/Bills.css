@@ -400,6 +400,33 @@
   background: #fde8e8;
 }
 
+/* Tariff type of a bill (legacy bills have no charge breakdown) */
+.tariff-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tariff-badge.legacy {
+  color: #5b6472;
+  background: #eef1f5;
+}
+
+.tariff-badge.official {
+  color: #0f6b63;
+  background: #e2f5f2;
+}
+
+.tariff-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #5b6472;
+}
+
 .view-bill-button {
   border: none;
   background: transparent;
