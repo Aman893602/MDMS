@@ -3,6 +3,7 @@ export type NotificationStatus = "Read" | "Unread";
 
 export type NotificationType =
   | "PaymentReceived"
+  | "PaymentFailed"
   | "PaymentReminder"
   | "MeterAlert"
   | "BillGenerated";
@@ -16,6 +17,12 @@ export interface Notification {
   status: NotificationStatus;
   isRead: boolean;
   createdAt: string;
+  // Optional references (Phase 3). Older notifications do not have them.
+  billId?: string;
+  meterId?: string;
+  alertId?: string;
+  paymentId?: string;
+  transactionId?: string;
 }
 
 export interface NotificationPreferences {

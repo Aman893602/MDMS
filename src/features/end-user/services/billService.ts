@@ -1,5 +1,6 @@
 
 import API from "../../../services/http";
+import { onlyOwnedBy } from "./ownership";
 
 export interface Bill {
   id: string;
@@ -9,6 +10,19 @@ export interface Bill {
   amount: number;
   dueDate: string;
   status: "Pending" | "Paid" | "Overdue";
+  // Stored on every bill in db.json
+  monthKey?: string;
+  units?: number;
+  zoneId?: string;
+  tariffCategory?: string;
+  generatedDate?: string;
+  // Charge breakdown (npm run prepare:bill-charges). Legacy bills store null:
+  // their historical breakdown is unavailable, which is not the same as 0.
+  tariffType?: "legacy" | "official";
+  energyCharge?: number | null;
+  fixedCharge?: number | null;
+  tax?: number | null;
+  lateFee?: number | null;
 }
 
 export interface BillQuery {
@@ -39,7 +53,7 @@ export const getUserBills = async (
     params: { userId },
   });
 
-  return response.data;
+  return onlyOwnedBy(response.data, userId);
 };
 
 // Convert YYYY-MM and abbreviated month searches
@@ -130,5 +144,8 @@ export const getUserBillsPage = async (
     params,
   });
 
-  return response.data;
+  return {
+    ...response.data,
+    data: onlyOwnedBy(response.data.data ?? [], userId),
+  };
 };

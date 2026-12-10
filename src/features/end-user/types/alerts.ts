@@ -1,6 +1,7 @@
 
 export type AlertSeverity = "Critical" | "High" | "Medium" | "Low";
-export type AlertStatus = "Open" | "Resolved";
+// Shared alert lifecycle: Open -> Acknowledged -> Resolved (Zone Admins act on it).
+export type AlertStatus = "Open" | "Acknowledged" | "Resolved";
 
 export interface Alert {
   id: string;

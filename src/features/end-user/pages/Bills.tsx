@@ -25,6 +25,12 @@ import type {
   Bill,
   PaginatedBills,
 } from "../services/billService";
+import {
+  LEGACY_TARIFF_NOTE,
+  formatCharge,
+  getBillCharges,
+} from "../services/billCharges";
+import { getUserMeters } from "../services/userService";
 
 import "./Bills.css";
 
@@ -60,6 +66,9 @@ function Bills() {
 
   // Complete bill collection for analytics
   const [bills, setBills] = useState<Bill[]>([]);
+
+  // Meter numbers of the customer's meters, by meter ID
+  const [meterNumbers, setMeterNumbers] = useState<Record<string, string>>({});
 
   // Server-paginated bills for history table
   const [pageData, setPageData] = useState<PaginatedBills | null>(null);
@@ -110,7 +119,11 @@ function Bills() {
         setLoading(true);
         setError("");
 
-        const data = await getUserBills(customerId);
+        const [data, meters] = await Promise.all([
+          getUserBills(customerId),
+          // Meter numbers are supplementary; bills still load without them
+          getUserMeters(customerId).catch(() => []),
+        ]);
 
         const sortedBills = [...data].sort(
           (a, b) =>
@@ -120,6 +133,11 @@ function Bills() {
 
         if (isMounted) {
           setBills(sortedBills);
+          setMeterNumbers(
+            Object.fromEntries(
+              meters.map((meter) => [meter.id, meter.meterNumber])
+            )
+          );
         }
       } catch (err) {
         console.error("Failed to fetch bills:", err);
@@ -707,8 +725,14 @@ function Bills() {
                 <thead>
                   <tr>
                     <th>Billing Month</th>
-                    <th>Bill ID</th>
-                    <th>Amount</th>
+                    <th>Bill Number</th>
+                    <th>Meter</th>
+                    <th>Consumption</th>
+                    <th>Energy Charge</th>
+                    <th>Fixed Charge</th>
+                    <th>Tax</th>
+                    <th>Late Fee</th>
+                    <th>Total</th>
                     <th>Due Date</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -718,21 +742,59 @@ function Bills() {
                 <tbody>
                   {tableLoading ? (
                     <tr>
-                      <td colSpan={6} className="empty-bills">
+                      <td colSpan={12} className="empty-bills">
                         Loading bill history...
                       </td>
                     </tr>
                   ) : paginatedBills.length > 0 ? (
-                    paginatedBills.map((bill) => (
+                    paginatedBills.map((bill) => {
+                      const charges = getBillCharges(bill);
+                      const isLegacy = charges.tariff === "legacy";
+                      const breakdownTitle = isLegacy
+                        ? LEGACY_TARIFF_NOTE
+                        : undefined;
+
+                      return (
                       <tr key={bill.id}>
                         <td>
                           <strong>{bill.month}</strong>
+                          <br />
+                          <span
+                            className={`tariff-badge ${charges.tariff}`}
+                            title={isLegacy ? LEGACY_TARIFF_NOTE : "Official Phase 3 tariff"}
+                          >
+                            {isLegacy ? "Legacy Tariff" : "Official Tariff"}
+                          </span>
                         </td>
 
                         <td>{bill.id}</td>
 
+                        <td>{meterNumbers[bill.meterId] ?? bill.meterId}</td>
+
+                        <td>
+                          {charges.units !== null
+                            ? `${charges.units.toFixed(2)} kWh`
+                            : "—"}
+                        </td>
+
+                        <td title={breakdownTitle}>
+                          {formatCharge(charges.energyCharge)}
+                        </td>
+
+                        <td title={breakdownTitle}>
+                          {formatCharge(charges.fixedCharge)}
+                        </td>
+
+                        <td title={breakdownTitle}>
+                          {formatCharge(charges.tax)}
+                        </td>
+
+                        <td title={breakdownTitle}>
+                          {formatCharge(charges.lateFee)}
+                        </td>
+
                         <td className="bill-amount">
-                          {formatCurrency(bill.amount)}
+                          {formatCurrency(charges.total)}
                         </td>
 
                         <td>{formatDate(bill.dueDate)}</td>
@@ -756,10 +818,11 @@ function Bills() {
                           </button>
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   ) : (
                     <tr>
-                      <td colSpan={6} className="empty-bills">
+                      <td colSpan={12} className="empty-bills">
                         No matching bills found.
                       </td>
                     </tr>
@@ -767,6 +830,16 @@ function Bills() {
                 </tbody>
               </table>
             </div>
+
+            {!tableLoading &&
+              paginatedBills.some(
+                (bill) => getBillCharges(bill).tariff === "legacy"
+              ) && (
+                <p className="tariff-note">
+                  <span className="tariff-badge legacy">Legacy Tariff</span>{" "}
+                  {LEGACY_TARIFF_NOTE}
+                </p>
+              )}
 
             {/* Server-side Pagination */}
             <div className="bills-pagination">

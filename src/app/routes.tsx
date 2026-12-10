@@ -140,6 +140,14 @@ const router = createBrowserRouter([
                 lazy: page(() => import('../features/end-user/pages/BillDetails')),
               },
               {
+                path: 'bills/:billId/pay',
+                lazy: page(() => import('../features/end-user/pages/PayBill')),
+              },
+              {
+                path: 'payments',
+                lazy: page(() => import('../features/end-user/pages/PaymentHistory')),
+              },
+              {
                 path: 'meter-data',
                 lazy: page(() => import('../features/end-user/pages/MeterData')),
               },

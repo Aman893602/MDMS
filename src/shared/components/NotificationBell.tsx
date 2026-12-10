@@ -30,10 +30,10 @@ export default function NotificationBell({ userId, role }: { userId: string; rol
   async function mark(id?: string) {
     setBusy(true); setError('');
     try {
-      if (id) await markNotificationAsRead(id);
+      if (id) await markNotificationAsRead(id, userId);
       else {
         const { data } = await API.get<Notification[]>('/notifications', { params: { userId, isRead: false } });
-        await markAllNotificationsAsRead(data);
+        await markAllNotificationsAsRead(data, userId);
       }
       window.dispatchEvent(new Event('mdms:notifications-updated'));
     } catch { setError('Could not update notifications. Please retry.'); }

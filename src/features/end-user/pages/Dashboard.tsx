@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 import {
   ResponsiveContainer,
@@ -28,6 +29,9 @@ import "./Dashboard.css";
 
 type Range = "Day" | "Week" | "Month" | "Year";
 
+// Live synchronization: refresh the dashboard about every 10 seconds
+const POLL_INTERVAL_MS = 10_000;
+
 function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -38,12 +42,21 @@ function Dashboard() {
   const [range, setRange] = useState<Range>("Month");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lastSyncAt, setLastSyncAt] = useState<Date | null>(null);
+  const [syncFailed, setSyncFailed] = useState(false);
 
-  // Load dashboard data for the logged-in customer
+  // Load dashboard data for the logged-in customer, then keep it in sync.
+  // A setTimeout chain schedules the next request only after the previous one
+  // finishes, so requests never overlap; cleanup cancels the timer and any
+  // in-flight request when the page unmounts or the customer changes.
   useEffect(() => {
     let isMounted = true;
+    let inFlight = false;
+    let hasData = false;
+    let timer: number | undefined;
+    let controller: AbortController | null = null;
 
-    const loadDashboard = async () => {
+    const loadDashboard = async (initial: boolean) => {
       if (!userId) {
         setData(null);
         setError("Unable to identify the logged-in customer.");
@@ -51,38 +64,64 @@ function Dashboard() {
         return;
       }
 
-      try {
-        setLoading(true);
-        setError("");
+      if (inFlight || !isMounted) return;
 
-        const result = await getDashboardData(userId);
+      inFlight = true;
+      controller = new AbortController();
+
+      try {
+        const result = await getDashboardData(userId, {
+          signal: controller.signal,
+        });
 
         if (isMounted) {
+          hasData = true;
           setData(result);
+          setError("");
+          setLastSyncAt(new Date());
+          setSyncFailed(false);
         }
       } catch (err) {
+        if (!isMounted || axios.isCancel(err)) return;
+
         console.error("Dashboard loading failed:", err);
 
-        if (isMounted) {
+        if (hasData) {
+          // Keep showing the last successful data and retry on the next poll
+          setSyncFailed(true);
+        } else {
           setError(
             "Unable to load dashboard. Check JSON Server and your data."
           );
         }
       } finally {
+        inFlight = false;
+        controller = null;
+
         if (isMounted) {
-          setLoading(false);
+          if (initial) {
+            setLoading(false);
+          }
+
+          timer = window.setTimeout(
+            () => void loadDashboard(false),
+            POLL_INTERVAL_MS
+          );
         }
       }
     };
 
-    loadDashboard();
+    loadDashboard(true);
 
     return () => {
       isMounted = false;
+      window.clearTimeout(timer);
+      controller?.abort();
     };
   }, [userId]);
 
-  if (loading) {
+  // Never render data that belongs to a different customer session
+  if (loading || (data && data.user.id !== userId)) {
     return (
       <div className="dashboard-loading">
         Loading your dashboard...
@@ -144,11 +183,8 @@ function Dashboard() {
             : "yearly"
     ];
 
-  // Latest available daily reading
-  const latestReading =
-    data.readings.length > 0
-      ? data.readings[data.readings.length - 1].units
-      : null;
+  // Latest available daily reading, totalled across all the customer's meters
+  const latestReading = data.latestDailyTotal;
 
   // Average daily usage over the displayed weekly period
   const averageDailyUsage =
@@ -167,17 +203,39 @@ function Dashboard() {
     year: "numeric",
   });
 
-  // Last meter synchronization
+  // Last meter synchronization (latest reading received from the meters)
   const lastSyncedValue =
-    data.meter?.lastSynced || data.meter?.lastReadingDate;
+    data.lastSynced || data.meter?.lastReadingDate;
 
   const lastSynced = lastSyncedValue
     ? new Date(lastSyncedValue).toLocaleString("en-IN")
     : "Not available";
 
-  // Meter status
+  // Last successful dashboard synchronization
+  const dataSync = lastSyncAt
+    ? `${lastSyncAt.toLocaleString("en-IN")}${
+        syncFailed ? " (retrying…)" : ""
+      }`
+    : "Not available";
+
+  // Meter status across all the customer's meters (from the meters records)
+  const activeMeterCount = data.meters.filter(
+    (meter) => meter.status?.toLowerCase() === "active"
+  ).length;
+
   const meterActive =
-    data.meter?.status?.toLowerCase() === "active";
+    data.meters.length > 0 && activeMeterCount === data.meters.length;
+
+  const meterStatusText =
+    data.meters.length > 0
+      ? data.meters
+          .map((meter) => `${meter.meterNumber}: ${meter.status ?? "Unknown"}`)
+          .join(", ")
+      : "Unknown";
+
+  // Open alerts for the customer's meters
+  const openAlerts = data.openAlerts ?? [];
+  const latestAlert = openAlerts[0];
 
   // Currency formatter
   const formatCurrency = (amount: number) =>
@@ -448,17 +506,15 @@ function Dashboard() {
             <div className="health-ring">
               <div className="health-ring-inner">
                 <strong>
-                  {data.meter
-                    ? meterActive
-                      ? "98%"
-                      : "—"
+                  {data.meters.length > 0
+                    ? `${activeMeterCount}/${data.meters.length}`
                     : "—"}
                 </strong>
 
                 <span>
-                  {data.meter
+                  {data.meters.length > 0
                     ? meterActive
-                      ? "Healthy"
+                      ? "Meters active"
                       : "Check meter"
                     : "Unavailable"}
                 </span>
@@ -468,20 +524,32 @@ function Dashboard() {
             <div className="health-checks">
               <p>
                 <span>✓</span> Communication:{" "}
-                {data.meter ? "Available" : "Unknown"}
+                {data.liveFeed
+                  ? "Live"
+                  : data.meter
+                    ? "Available"
+                    : "Unknown"}
               </p>
 
               <p>
-                <span>✓</span> Data Sync: {lastSynced}
+                <span>✓</span> Data Sync: {dataSync}
               </p>
 
               <p>
-                <span>✓</span> Meter Status:{" "}
-                {data.meter?.status ?? "Unknown"}
+                <span>✓</span> Meter Status: {meterStatusText}
               </p>
 
               <p>
                 <span>✓</span> Last Update: {lastSynced}
+              </p>
+
+              <p>
+                <span>{openAlerts.length > 0 ? "!" : "✓"}</span> Active Alerts:{" "}
+                {data.openAlerts === null
+                  ? "Not available"
+                  : openAlerts.length > 0
+                    ? `${openAlerts.length} · ${latestAlert.title}`
+                    : "None"}
               </p>
             </div>
 
@@ -586,7 +654,12 @@ function Dashboard() {
                 ⚙
               </span>
 
-              <strong>Notifications</strong>
+              <strong>
+                Notifications
+                {data.unreadNotifications
+                  ? ` (${data.unreadNotifications} unread)`
+                  : ""}
+              </strong>
             </button>
 
           </div>

@@ -365,17 +365,18 @@
   }
 }
 
+
 /* =========================================
-   NOTIFICATION PREFERENCES - ENHANCED UI
+   NOTIFICATION PREFERENCES - DARK THEME
 ========================================= */
 
 .notification-preferences-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: #172638;
+  border: 1px solid #2b4055;
   border-radius: 16px;
   padding: 26px;
   margin-bottom: 26px;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
 }
 
 .preferences-heading {
@@ -387,14 +388,14 @@
 
 .preferences-heading h2 {
   margin: 0;
-  color: #172b3a;
+  color: #f1f5f9;
   font-size: 19px;
   font-weight: 700;
 }
 
 .preferences-heading p {
   margin: 7px 0 0;
-  color: #718096;
+  color: #a5b4c5;
   font-size: 13px;
 }
 
@@ -404,8 +405,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #e8f7f1;
-  color: #087f5b;
+  background: rgba(16, 185, 129, 0.13);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.18);
   border-radius: 12px;
   font-size: 21px;
 }
@@ -424,15 +426,15 @@
   gap: 14px;
   min-width: 0;
   padding: 20px;
-  border: 1px solid #e5eaf0;
+  border: 1px solid #30465c;
   border-radius: 13px;
-  background: #fbfdff;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: #1c3045;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .preference-option:hover {
-  border-color: #9bd8c2;
-  box-shadow: 0 4px 12px rgba(8, 127, 91, 0.06);
+  border-color: #269b7b;
+  background: #20384c;
 }
 
 .preference-option-icon {
@@ -447,13 +449,13 @@
 }
 
 .email-preference-icon {
-  background: #e8f1ff;
-  color: #2563eb;
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
 }
 
 .sms-preference-icon {
-  background: #e6f8ed;
-  color: #159447;
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
 }
 
 .preference-option-details {
@@ -463,14 +465,14 @@
 
 .preference-option-details h3 {
   margin: 0 0 6px;
-  color: #263746;
+  color: #f1f5f9;
   font-size: 14px;
   font-weight: 700;
 }
 
 .preference-option-details p {
   margin: 0;
-  color: #788797;
+  color: #a8b8ca;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -497,7 +499,7 @@
   position: absolute;
   inset: 0;
   border-radius: 30px;
-  background: #cbd5e1;
+  background: #526477;
   transition: background 0.25s ease;
 }
 
@@ -509,8 +511,8 @@
   top: 3px;
   left: 3px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  background: #f8fafc;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   transition: transform 0.25s ease;
 }
 
@@ -523,7 +525,7 @@
 }
 
 .preference-toggle input:focus-visible + .preference-toggle-slider {
-  outline: 3px solid rgba(37, 99, 235, 0.2);
+  outline: 3px solid rgba(52, 211, 153, 0.35);
   outline-offset: 3px;
 }
 
@@ -536,7 +538,7 @@
   gap: 16px;
   margin-top: 22px;
   padding-top: 19px;
-  border-top: 1px solid #edf0f3;
+  border-top: 1px solid #304258;
 }
 
 .save-preferences-button {
@@ -547,7 +549,7 @@
   padding: 11px 20px;
   border: none;
   border-radius: 8px;
-  background: #087f5b;
+  background: #0c9b68;
   color: #ffffff;
   font-size: 13px;
   font-weight: 650;
@@ -556,32 +558,33 @@
 }
 
 .save-preferences-button:hover:not(:disabled) {
-  background: #066849;
+  background: #087f5b;
   transform: translateY(-1px);
 }
 
 .save-preferences-button:disabled {
-  background: #aab8b2;
+  background: #45576a;
+  color: #bdc9d6;
   cursor: not-allowed;
 }
 
 .preferences-success {
   margin: 0;
-  color: #16834a;
+  color: #34d399;
   font-size: 12px;
   font-weight: 600;
 }
 
 .preferences-error {
   margin: 0;
-  color: #dc2626;
+  color: #f87171;
   font-size: 12px;
 }
 
 .preferences-loading {
   padding: 22px;
   text-align: center;
-  color: #718096;
+  color: #a8b8ca;
   font-size: 13px;
 }
 
