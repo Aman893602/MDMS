@@ -1,3 +1,4 @@
+import { useFormatting } from '../../../shared/policies/EnterprisePolicy';
 import { useState } from 'react';
 import { useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router-dom';
 import { getAlertPage, getZones, tableQuery } from '../services/enterpriseService';
@@ -22,6 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function Alerts() {
+  const { formatDate } = useFormatting();
   const { alerts, zones } = useLoaderData<typeof loader>();
   const [search] = useSearchParams();
   const [selected, setSelected] = useState<Alert | null>(null);
@@ -58,6 +60,7 @@ export default function Alerts() {
           <select name="status" defaultValue={search.get('status') ?? ''}>
             <option value="">All statuses</option>
             <option>Open</option>
+            <option>Acknowledged</option>
             <option>Resolved</option>
           </select>
         </label>
@@ -94,7 +97,7 @@ export default function Alerts() {
             key: 'date',
             label: 'Created',
             sort: 'createdAt',
-            render: (alert) => new Date(alert.createdAt).toLocaleString('en-IN'),
+            render: (alert) => formatDate(alert.createdAt, true),
           },
           {
             key: 'view',
@@ -111,7 +114,7 @@ export default function Alerts() {
         <Modal title={selected.title} onClose={() => setSelected(null)}>
           <StatusBadge value={selected.severity} />
           <p className="mdms-note">
-            {selected.zoneName} · {new Date(selected.createdAt).toLocaleString('en-IN')}
+            {selected.zoneName} · {formatDate(selected.createdAt, true)}
           </p>
           <p>{selected.message}</p>
         </Modal>

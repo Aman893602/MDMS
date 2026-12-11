@@ -2,6 +2,8 @@ import express from 'express';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { sendEmail } from '../services/emailService.js';
 import { aggregateReadings, periodRange, userStatistics } from '../services/enterpriseAnalytics.js';
+import { transact, writeAudit } from '../services/auditService.js';
+import { generateBills, financialSummary, retentionPlan, applyRetention } from '../services/phase3Service.js';
 
 const router = express.Router();
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -41,29 +43,13 @@ router.use(async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-// Serialize enterprise writes so uniqueness checks and compensating rollback cannot race.
-let writeQueue = Promise.resolve();
 function mutation(handler) {
-  return (req, res, next) => {
-    const work = writeQueue.then(async () => {
-      const undo = [];
-      const tx = {
-        async add(collection, value) { const result = await db(`/${collection}`, 'POST', value); undo.push(() => db(path(collection, result.id), 'DELETE')); return result; },
-        async patch(collection, id, value) { const previous = await db(path(collection, id)); const result = await db(path(collection, id), 'PATCH', value); undo.push(() => db(path(collection, id), 'PUT', previous)); return result; },
-        async audit(action, resourceType, resourceId, details) {
-          return tx.add('auditLogs', { id: `AL-${randomUUID()}`, actorId: req.actor.id, actorName: req.actor.name, action, resourceType, resourceId, details, timestamp: new Date().toISOString(), result: 'Success' });
-        },
-      };
-      try { const result = await handler(req, tx); res.json(result); }
-      catch (error) {
-        let rollbackFailed = false;
-        for (const revert of undo.reverse()) { try { await revert(); } catch { rollbackFailed = true; } }
-        if (rollbackFailed) error = Object.assign(new Error('The database disconnected during rollback. Check the affected records before retrying.'), { status: 503 });
-        throw error;
-      }
-    });
-    writeQueue = work.catch(() => {});
-    work.catch(next);
+  return async (req, res, next) => {
+    try { res.json(await transact(req.actor, tx => handler(req, tx))); }
+    catch (error) {
+      try { await writeAudit(req.actor, 'Enterprise change rejected', 'Request', req.params.id || req.path, 'Validation or saving failed. No password or form contents recorded.', 'Failed'); } catch { /* Original error still reaches the caller. */ }
+      next(error);
+    }
   };
 }
 
@@ -75,9 +61,19 @@ async function enrichedZones() {
     activeMeterCount: zone.status === 'Active' ? meters.filter(m => m.zoneId === zone.id && m.status === 'Active').length : 0,
     customerCount: users.filter(u => u.zoneId === zone.id && u.role === 'Customer').length,
     activeUserCount: zone.status === 'Active' ? users.filter(u => u.zoneId === zone.id && u.status === 'Active').length : 0,
-    criticalAlertCount: alerts.filter(a => a.zoneId === zone.id && a.status === 'Open' && a.severity === 'Critical').length,
+    criticalAlertCount: alerts.filter(a => a.zoneId === zone.id && a.status !== 'Resolved' && a.severity === 'Critical').length,
   }));
 }
+router.get('/financial-summary', async (req, res) => res.json(await financialSummary()));
+router.post('/billing/generate', async (req, res, next) => {
+  try { res.json(await generateBills(String(req.body.month || ''), req.actor)); }
+  catch (error) {
+    await writeAudit(req.actor, 'Bill generation failed', 'BillingMonth', String(req.body.month || '').slice(0, 7), 'Validation or saving failed; inspect the request result before retrying.', 'Failed').catch(() => {});
+    next(error);
+  }
+});
+router.post('/retention/preview', async (req, res) => { const plan = await retentionPlan(); res.json({ counts: plan.counts, dataCutoff: plan.dataCutoff, auditCutoff: plan.auditCutoff }); });
+router.post('/retention/apply', async (req, res) => { if (req.body.confirm !== 'DELETE_OLD_RECORDS') fail('Confirm retention cleanup first.'); res.json(await applyRetention(req.actor)); });
 router.get('/zones', async (req, res) => res.json(await enrichedZones()));
 router.get('/zone-page', async (req, res) => {
   let zones = await enrichedZones();

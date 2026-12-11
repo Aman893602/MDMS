@@ -16,7 +16,7 @@ import type {
 
 type Query = Record<string, string | number>;
 
-const enterpriseAPI = axios.create({ baseURL: `${import.meta.env.VITE_AUTH_API_URL || 'http://localhost:4000'}/api/enterprise` });
+export const enterpriseAPI = axios.create({ baseURL: `${import.meta.env.VITE_AUTH_API_URL || 'http://localhost:4000'}/api/enterprise` });
 enterpriseAPI.interceptors.request.use(config => {
   try { config.headers['X-User-Id'] = JSON.parse(localStorage.getItem('mdms.session') || '{}').id || ''; } catch { /* Sign-in is required by the server. */ }
   return config;
@@ -61,7 +61,9 @@ export const getAuditPage = (params: Query, signal?: AbortSignal) =>
 export const getAdmins = (signal?: AbortSignal) =>
   read<User[]>('/users', { 'role:in': 'ZoneAdmin,EnterpriseAdmin' }, signal);
 export const getZoneConsumption = async (signal?: AbortSignal): Promise<ZoneConsumption[]> => {
-  const report = await getAnalytics('month', new Date().toLocaleDateString('en-CA'), signal);
+  const policy = await getSettings(signal);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: policy.timezone || 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const report = await getAnalytics('month', today, signal);
   return report.totals.map(zone => ({ id: zone.id, zoneId: zone.id, name: zone.name, averageMonthlyConsumption: zone.units, monthly: [] }));
 };
 export const getUserStatistics = (signal?: AbortSignal) =>
@@ -69,16 +71,17 @@ export const getUserStatistics = (signal?: AbortSignal) =>
 export const getSettings = (signal?: AbortSignal) =>
   read<EnterpriseSettings>('/settings/ES-001', {}, signal);
 export async function getDashboard(signal?: AbortSignal) {
-  const [zones, meters, criticalAlerts, consumption] = await Promise.all([
+  const [zones, meters, criticalAlerts, consumption, financial] = await Promise.all([
     getZones(signal),
     getMeterPage({ _page: 1, _per_page: 1 }, signal),
     getAlertPage(
-      { severity: 'Critical', status: 'Open', _sort: '-createdAt', _page: 1, _per_page: 4 },
+      { severity: 'Critical', 'status:ne': 'Resolved', _sort: '-createdAt', _page: 1, _per_page: 4 },
       signal,
     ),
     getZoneConsumption(signal),
+    enterpriseRead<FinancialSummary>('/financial-summary', {}, signal),
   ]);
-  return { zones, totalMeters: meters.items, criticalAlerts, consumption };
+  return { zones, totalMeters: meters.items, criticalAlerts, consumption, financial };
 }
 // Browser filters become JSON Server queries; only one table page is fetched.
 export function tableQuery(url: URL, searchField: string, sortFields: string[]): Query {
@@ -91,3 +94,5 @@ export function tableQuery(url: URL, searchField: string, sortFields: string[]):
     ...(search.get('search') ? { [`${searchField}:contains`]: search.get('search')!.trim() } : {}),
   };
 }
+
+export interface FinancialSummary { currencies: string[]; totals: { currency: string; billed: number; outstanding: number; collected: number; overdue: number }[] }

@@ -1,3 +1,5 @@
+import BillingControl from '../components/BillingControl';
+import { useFormatting } from '../../../shared/policies/EnterprisePolicy';
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router-dom';
 import { BellRing, Building2, Gauge, Plus } from 'lucide-react';
 import { getDashboard } from '../services/enterpriseService';
@@ -10,7 +12,8 @@ import ZoneMap from '../components/ZoneMap';
 export const loader = ({ request }: LoaderFunctionArgs) => getDashboard(request.signal);
 
 export default function Dashboard() {
-  const { zones, criticalAlerts, consumption } = useLoaderData<typeof loader>();
+  const { zones, criticalAlerts, consumption, financial } = useLoaderData<typeof loader>();
+  const { formatDate, formatMoney } = useFormatting();
   return (
     <div className="mdms-page mdms-dashboard">
       <PageHeader
@@ -39,16 +42,22 @@ export default function Dashboard() {
         <StatCard
           label="Critical alerts"
           value={criticalAlerts.items}
-          hint="Open alerts requiring attention"
+          hint="Unresolved alerts requiring attention"
           icon={<BellRing size={22} />}
         />
       </section>
+      {financial.totals.map(total => <section className="mdms-stats" aria-label={`Financial totals in ${total.currency}`} key={total.currency}>
+        <StatCard label="Total billed" value={formatMoney(total.billed, total.currency)} hint="From stored bills" />
+        <StatCard label="Payments collected" value={formatMoney(total.collected, total.currency)} hint="Successful payment records" />
+        <StatCard label="Outstanding balance" value={formatMoney(total.outstanding, total.currency)} hint={`${total.overdue} overdue bills`} />
+      </section>)}
+      <BillingControl />
       <div className="mdms-two-columns">
         <ConsumptionPanel />
         <section className="mdms-card">
           <div className="mdms-card-heading">
-            <h2>Recent critical alerts</h2>
-            <p>Open issues across your zones</p>
+            <h2>Unresolved critical alerts</h2>
+            <p>Open and acknowledged issues across your zones</p>
           </div>
           <ul className="mdms-alert-list">
             {criticalAlerts.data.map((alert) => (
@@ -56,13 +65,13 @@ export default function Dashboard() {
                 <StatusBadge value={alert.severity} />
                 <strong>{alert.title}</strong>
                 <small>
-                  {alert.zoneName} · {new Date(alert.createdAt).toLocaleDateString('en-IN')}
+                  {alert.zoneName} · {formatDate(alert.createdAt)}
                 </small>
               </li>
             ))}
           </ul>
-          {!criticalAlerts.items && <p className="mdms-empty">No open critical alerts.</p>}
-          <Link to="/enterprise/alerts?severity=Critical&status=Open" className="mdms-text-link">
+          {!criticalAlerts.items && <p className="mdms-empty">No unresolved critical alerts.</p>}
+          <Link to="/enterprise/alerts?severity=Critical" className="mdms-text-link">
             View critical alerts
           </Link>
         </section>

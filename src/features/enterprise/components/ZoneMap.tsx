@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Zone, ZoneConsumption } from '../types/enterprise';
+import { useFormatting } from '../../../shared/policies/EnterprisePolicy';
 
 function hasCoordinates(zone: Zone): zone is Zone & { latitude: number; longitude: number } {
   return typeof zone.latitude === 'number' && Number.isFinite(zone.latitude)
@@ -11,18 +12,36 @@ function hasCoordinates(zone: Zone): zone is Zone & { latitude: number; longitud
 
 export default function ZoneMap({ zones, consumption }: { zones: Zone[]; consumption: ZoneConsumption[] }) {
   const container = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markers = useRef(new Map<string, L.Marker>());
+  const fitted = useRef(false);
+  const { formatNumber } = useFormatting();
   const [tileError, setTileError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!container.current) return;
     const map = L.map(container.current, { scrollWheelZoom: false }).setView([12.92, 74.86], 9);
+    mapRef.current = map;
+    const currentMarkers = markers.current;
     const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     });
     tiles.on('tileerror', () => setTileError(true));
     tiles.addTo(map);
+
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(container.current);
+    return () => {
+      observer.disconnect(); tiles.off(); map.remove(); mapRef.current = null;
+      currentMarkers.clear(); fitted.current = false;
+    };
+  }, [attempt]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
 
     // A CSS pin avoids external marker-image URLs and works with Vite builds.
     const pin = L.divIcon({
@@ -33,35 +52,37 @@ export default function ZoneMap({ zones, consumption }: { zones: Zone[]; consump
       popupAnchor: [0, -32],
     });
     const bounds = L.latLngBounds([]);
+    const validIds = new Set(zones.filter(hasCoordinates).map(zone => zone.id));
+    for (const [id, marker] of markers.current) if (!validIds.has(id)) { marker.remove(); markers.current.delete(id); }
     for (const zone of zones.filter(hasCoordinates)) {
       const position: L.LatLngTuple = [zone.latitude, zone.longitude];
       bounds.extend(position);
-      const marker = L.marker(position, { icon: pin, title: zone.name, alt: zone.name }).addTo(map);
+      let marker = markers.current.get(zone.id);
+      if (!marker) {
+        marker = L.marker(position, { icon: pin, title: zone.name, alt: zone.name }).addTo(map);
+        marker.on('mouseover', () => marker!.openPopup());
+        markers.current.set(zone.id, marker);
+      } else {
+        marker.setLatLng(position);
+        marker.getElement()?.setAttribute('title', zone.name);
+        marker.getElement()?.setAttribute('aria-label', zone.name);
+      }
       // Use textContent so user-entered zone names cannot inject popup HTML.
       const content = document.createElement('div');
       const title = document.createElement('strong');
       title.textContent = zone.name;
       content.append(title);
       const usage = consumption.find(c => c.zoneId === zone.id)?.averageMonthlyConsumption ?? 0;
-      for (const line of [zone.status, `${zone.activeUserCount ?? 0} active users`, `${usage.toLocaleString()} kWh this month`, `${zone.criticalAlertCount ?? 0} open critical alerts`]) {
+      for (const line of [zone.status, `${formatNumber(zone.activeUserCount ?? 0)} active users`, `${formatNumber(usage)} kWh this month`, `${formatNumber(zone.criticalAlertCount ?? 0)} unresolved critical alerts`]) {
         const paragraph = document.createElement('p');
         paragraph.textContent = line;
         content.append(paragraph);
       }
-      marker.bindPopup(content);
-      marker.on('mouseover', () => marker.openPopup());
+      if (marker.getPopup()) marker.setPopupContent(content);
+      else marker.bindPopup(content);
     }
-    if (bounds.isValid()) map.fitBounds(bounds, { padding: [32, 32], maxZoom: 12 });
-
-    // The card also resizes when the sidebar or screen width changes.
-    const observer = new ResizeObserver(() => map.invalidateSize());
-    observer.observe(container.current);
-    return () => {
-      observer.disconnect();
-      tiles.off();
-      map.remove();
-    };
-  }, [zones, consumption, attempt]);
+    if (!fitted.current && bounds.isValid()) { map.fitBounds(bounds, { padding: [32, 32], maxZoom: 12 }); fitted.current = true; }
+  }, [zones, consumption, attempt, formatNumber]);
 
   return <section className="mdms-card">
     <div className="mdms-card-heading"><h2>Zone map</h2><p>Select or hover over a red marker for active users, current-month consumption and critical alerts.</p></div>

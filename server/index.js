@@ -10,6 +10,8 @@ import {
 } from "./services/emailService.js";
 
 import authRoutes from "./routes/authRoutes.js";
+import activityRoutes from './routes/activityRoutes.js';
+import { startScheduler } from './services/scheduler.js';
 import enterpriseRoutes from "./routes/enterpriseRoutes.js";
 
 dotenv.config();
@@ -57,9 +59,11 @@ app.get("/test-email", async (req, res) => {
 // Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/enterprise", enterpriseRoutes);
+app.use("/api/activity", activityRoutes);
 
 app.listen(PORT, async () => {
   console.log(`MDMS Auth Server running at http://localhost:${PORT}`);
 
+  if (process.env.ENABLE_SCHEDULED_JOBS !== "false") startScheduler();
   await verifyEmailConnection();
 });

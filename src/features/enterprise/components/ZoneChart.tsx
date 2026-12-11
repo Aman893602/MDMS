@@ -1,3 +1,4 @@
+import { useFormatting } from '../../../shared/policies/EnterprisePolicy';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 export default function ZoneChart({
   data,
@@ -8,6 +9,7 @@ export default function ZoneChart({
   title: string;
   subtitle: string;
 }) {
+  const { formatNumber } = useFormatting();
   return (
     <section className="mdms-card">
       <div className="mdms-card-heading">
@@ -18,7 +20,7 @@ export default function ZoneChart({
         className="mdms-chart"
         role="img"
         aria-label={`${title}. ${data
-          .map((item) => `${item.name}: ${item.units.toFixed(1)} kWh`)
+          .map((item) => `${item.name}: ${formatNumber(item.units)} kWh`)
           .join('. ')}`}
       >
         {data.length ? (
@@ -45,7 +47,7 @@ export default function ZoneChart({
                   borderRadius: 8,
                 }}
                 formatter={(value) => [
-                  `${Number(value).toLocaleString('en-IN')} kWh`,
+                  `${formatNumber(Number(value))} kWh`,
                   'Consumption',
                 ]}
               />
