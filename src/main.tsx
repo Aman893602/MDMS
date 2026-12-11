@@ -1,3 +1,6 @@
+import AuditNotice from './features/auth/components/AuditNotice';
+import { EnterprisePolicyProvider } from './shared/policies/EnterprisePolicy';
+import SessionTimeout from './features/auth/components/SessionTimeout';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,8 +10,9 @@ import { AuthProvider } from './features/auth/context/AuthContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthProvider>
+    <EnterprisePolicyProvider><AuthProvider>
+      <AuditNotice /><SessionTimeout />
       <App />
-    </AuthProvider>
+    </AuthProvider></EnterprisePolicyProvider>
   </StrictMode>,
 );

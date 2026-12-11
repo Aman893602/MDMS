@@ -1,3 +1,4 @@
+import RetentionControl from '../components/RetentionControl';
 import { type FormEvent } from 'react';
 import { useLoaderData, type LoaderFunctionArgs } from 'react-router-dom';
 import { getSettings, saveEnterprise } from '../services/enterpriseService';
@@ -14,7 +15,7 @@ export default function Settings() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const values = { ...Object.fromEntries(form), emailNotifications: form.has('emailNotifications'), smsNotifications: form.has('smsNotifications') };
-    void save.run(() => saveEnterprise('/settings', values), 'Enterprise settings saved.');
+    void save.run(() => saveEnterprise('/settings', values), 'Enterprise settings saved.', () => window.dispatchEvent(new Event('mdms:policies-updated')));
   }
   return (
     <div className="mdms-page">
@@ -27,7 +28,7 @@ export default function Settings() {
         <section className="mdms-card">
           <div className="mdms-card-heading">
             <h2>Data retention & policies</h2>
-            <p>Save your organisation’s policy values. Automatic data deletion and session timeout enforcement are not enabled.</p>
+            <p>Save your organisation’s policy values. The inactivity timer applies to signed-in sessions. Use the cleanup preview below to apply saved retention periods.</p>
           </div>
           <div className="mdms-form-grid">
             <label>
@@ -68,7 +69,7 @@ export default function Settings() {
         <section className="mdms-card">
           <div className="mdms-card-heading">
             <h2>Localisation</h2>
-            <p>Default display preferences for the enterprise.</p>
+            <p>Dates and numbers follow these display preferences. Currency applies to new bills; existing bills keep their recorded currency. No exchange-rate conversion is performed.</p>
           </div>
           <div className="mdms-form-grid">
             <label>
@@ -128,6 +129,7 @@ export default function Settings() {
           </button>
         </div>
       </fieldset></form>
+      <RetentionControl />
     </div>
   );
 }

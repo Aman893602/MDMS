@@ -1,3 +1,4 @@
+import { useFormatting } from '../../../shared/policies/EnterprisePolicy';
 import { useLoaderData, useSearchParams, type LoaderFunctionArgs } from 'react-router-dom';
 import { getAuditPage } from '../services/enterpriseService';
 import { useState } from 'react';
@@ -7,20 +8,32 @@ import PageHeader from '../../../shared/components/PageHeader';
 import DataTable from '../../../shared/components/DataTable';
 import TableFilters from '../../../shared/components/TableFilters';
 import StatusBadge from '../../../shared/components/StatusBadge';
+import { useAuth } from '../../auth/context/AuthContext';
+import { recordActivity } from '../../../shared/services/activityService';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   return getAuditPage(auditQuery(new URL(request.url)), request.signal);
 }
 
 export default function AuditLogs() {
+  const { formatDate } = useFormatting();
+  const { user } = useAuth();
   const logs = useLoaderData<typeof loader>();
   const [search] = useSearchParams();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   async function download(format: 'csv' | 'pdf') {
     setBusy(true); setMessage(null);
-    try { const count = await exportAudit(new URL(window.location.href), format); setMessage({ text: `${count} matching entries exported.`, error: false }); }
-    catch (error) { setMessage({ text: error instanceof Error ? error.message : 'Export failed.', error: true }); }
+    try {
+      const count = await exportAudit(new URL(window.location.href), format);
+      let auditSaved = true;
+      if (user) await recordActivity(user, 'Export', 'AuditLog', format, `${count} entries exported as ${format.toUpperCase()}.`).catch(() => { auditSaved = false; });
+      setMessage({ text: `${count} matching entries exported.${auditSaved ? '' : ' The export audit entry could not be saved.'}`, error: !auditSaved });
+    }
+    catch (error) {
+      if (user) await recordActivity(user, 'Export', 'AuditLog', format, 'Export failed.', 'Failed').catch(() => {});
+      setMessage({ text: error instanceof Error ? error.message : 'Export failed.', error: true });
+    }
     finally { setBusy(false); }
   }
   return (
@@ -59,7 +72,7 @@ export default function AuditLogs() {
             key: 'timestamp',
             label: 'Timestamp',
             sort: 'timestamp',
-            render: (log) => new Date(log.timestamp).toLocaleString('en-IN'),
+            render: (log) => formatDate(log.timestamp, true),
           },
           {
             key: 'user',

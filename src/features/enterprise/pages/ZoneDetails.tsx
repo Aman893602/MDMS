@@ -1,3 +1,4 @@
+import { useFormatting } from '../../../shared/policies/EnterprisePolicy';
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router-dom';
 import { getMeterPage, getUserPage, getZone, tableQuery } from '../services/enterpriseService';
 import PageHeader from '../../../shared/components/PageHeader';
@@ -26,6 +27,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 }
 
 export default function ZoneDetails() {
+  const { formatNumber } = useFormatting();
   const { zone, meters, users, tab } = useLoaderData<typeof loader>();
   return (
     <div className="mdms-page">
@@ -70,7 +72,7 @@ export default function ZoneDetails() {
               key: 'reading',
               label: 'Last reading',
               sort: 'lastReading',
-              render: (meter) => `${meter.lastReading.toLocaleString('en-IN')} kWh`,
+              render: (meter) => `${formatNumber(meter.lastReading)} kWh`,
             },
           ]}
         />

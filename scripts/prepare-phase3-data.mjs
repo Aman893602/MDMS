@@ -1,0 +1,10 @@
+import { readFile, writeFile, copyFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const file = resolve(process.argv[2] || 'db.json');
+const data = JSON.parse(await readFile(file, 'utf8'));
+data.messages ??= [];
+data.payments ??= [];
+data.billDays ??= [];
+await copyFile(file, `${file}.phase3-backup`);
+await writeFile(file, JSON.stringify(data, null, 2) + '\n');
+process.stdout.write('Phase 3 collections prepared. Existing records preserved; backup saved beside the database. Keep JSON Server stopped while running this script.\n');

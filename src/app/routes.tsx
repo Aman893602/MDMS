@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, redirect, type LoaderFunction } from 'react-router-dom';
 
 import AppLayout from '../shared/layout/AppLayout';
-import '../features/enterprise/enterprise.css';
+import EnterpriseLayout from '../features/enterprise/components/EnterpriseLayout';
 import ZoneAdminLayout from '../features/zone/components/ZoneAdminLayout';
 import ProtectedRoute from '../features/auth/components/ProtectedRoute';
 
@@ -48,6 +48,10 @@ const router = createBrowserRouter([
         }),
       },
       {
+        path: '/session-expired',
+        element: <UtilityPage title="Session expired" message="You were signed out after inactivity. Please sign in again." />,
+      },
+      {
         path: '/forgot-password',
         lazy: async () => ({
           Component: (await import('../features/auth/pages/AuthPages')).ForgotPassword,
@@ -69,7 +73,7 @@ const router = createBrowserRouter([
         children: [
           {
             path: '/enterprise',
-            element: <AppLayout role="enterprise" />,
+            element: <EnterpriseLayout />,
             children: [
               { index: true, element: <Navigate to="dashboard" replace /> },
 

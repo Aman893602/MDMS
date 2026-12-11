@@ -34,7 +34,7 @@ export const verifyEmailConnection = async () => {
   }
 };
 
-export const sendEmail = async ({ to, subject, html }) => {
+export const sendEmail = async ({ to, subject, html, text }) => {
   if (missingSettings.length) {
     throw new Error("Email delivery is not configured. Complete the SMTP settings in .env.");
   }
@@ -43,6 +43,7 @@ export const sendEmail = async ({ to, subject, html }) => {
     to,
     subject,
     html,
+    text,
   });
 
   console.log("Email sent:", info.messageId);

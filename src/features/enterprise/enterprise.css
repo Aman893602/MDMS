@@ -67,3 +67,13 @@
   .mdms-role-enterprise .mdms-dashboard .mdms-chart { height: 250px; }
   .mdms-role-enterprise .mdms-dashboard-network .mdms-zone-grid { grid-template-columns: 1fr; }
 }
+
+/* This status strip belongs only to the enterprise route layout. */
+.mdms-enterprise-live .mdms-sync-status { padding: 5px 16px; font-size: 12px; color: var(--mdms-muted); background: var(--mdms-panel); text-align: right; border-bottom: 1px solid var(--mdms-line); }
+
+/* Keep every enterprise navigation link reachable on short screens. */
+.mdms-enterprise-live .mdms-sidebar {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}

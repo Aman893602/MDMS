@@ -12,7 +12,12 @@
     "prepare:enterprise": "node scripts/prepare-enterprise-data.mjs",
     "prepare:phase2": "node scripts/prepare-phase2-data.mjs",
     "test:server": "node --experimental-test-module-mocks --test server/tests/*.test.js",
-    "auth-server": "node server/index.js"
+    "auth-server": "node server/index.js",
+    "prepare:phase3": "node scripts/prepare-phase3-data.mjs",
+    "billing:generate": "node scripts/enterprise-job.mjs billing",
+    "retention": "node scripts/enterprise-job.mjs retention",
+    "test:ui": "vitest run",
+    "test": "npm run test:server && npm run test:ui"
   },
   "dependencies": {
     "axios": "^1.21.1",
@@ -31,6 +36,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
@@ -40,9 +48,11 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "jsdom": "^29.1.1",
     "json-server": "^1.0.0-beta.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
   }
 }

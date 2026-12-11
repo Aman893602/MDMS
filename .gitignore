@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 .env
+*.phase3-backup
 
 # Isolated Phase 2 test database and downloaded browser-test artifacts
 /output/phase2-check/

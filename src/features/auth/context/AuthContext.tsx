@@ -1,3 +1,4 @@
+import { recordActivity } from '../../../shared/services/activityService';
 
 import {
   createContext,
@@ -15,13 +16,15 @@ import {
 
 /* eslint-disable react-refresh/only-export-components */
 
+function auditWarning(message: string) { sessionStorage.setItem('mdms.auditWarning', message); window.dispatchEvent(new Event('mdms:audit-warning')); }
+
 const AUTH_STORAGE_KEY = "mdms.session";
 
 interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
-  logout: () => void;
+  logout: (reason?: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -62,6 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         JSON.stringify(authenticatedUser)
       );
 
+      localStorage.setItem(`mdms.activity.${authenticatedUser.id}`, String(Date.now()));
+      await recordActivity(authenticatedUser, 'Login').catch(() => auditWarning('Login succeeded, but its audit entry could not be saved.'));
       setUser(authenticatedUser);
 
       return authenticatedUser;
@@ -69,13 +74,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback((reason = 'Logout') => {
+    if (user && localStorage.getItem(AUTH_STORAGE_KEY)) void recordActivity(user, reason).catch(() => auditWarning('Sign-out completed, but its audit entry could not be saved.'));
+    if (user) localStorage.removeItem(`mdms.activity.${user.id}`);
     localStorage.removeItem(AUTH_STORAGE_KEY);
     localStorage.removeItem("mdms.role");
     localStorage.removeItem("mdms.zoneId");
 
     setUser(null);
-  }, []);
+  }, [user]);
 
   const value = useMemo(
     () => ({

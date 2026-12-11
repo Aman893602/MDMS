@@ -1,3 +1,4 @@
+import { useFormatting } from '../../../shared/policies/EnterprisePolicy';
 import { type FormEvent } from 'react';
 import type { Meter } from '../../../shared/types/meter';
 import Modal from '../../../shared/components/Modal';
@@ -17,6 +18,7 @@ export default function MeterDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { formatNumber } = useFormatting();
   const save = useSave();
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,7 +43,7 @@ export default function MeterDialog({
               Address: meter.address,
               'Installed date': meter.installedDate,
               'Tariff category': meter.tariffCategory,
-              'Last reading': `${meter.lastReading.toLocaleString('en-IN')} kWh`,
+              'Last reading': `${formatNumber(meter.lastReading)} kWh`,
             }).map(([key, value]) => (
               <div key={key}>
                 <dt>{key}</dt>
