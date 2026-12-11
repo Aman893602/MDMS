@@ -11,13 +11,15 @@
     "server": "node scripts/start-database.mjs",
     "prepare:enterprise": "node scripts/prepare-enterprise-data.mjs",
     "prepare:phase2": "node scripts/prepare-phase2-data.mjs",
+    "prepare:bill-charges": "node scripts/add-bill-charge-fields.mjs",
     "test:server": "node --experimental-test-module-mocks --test server/tests/*.test.js",
     "auth-server": "node server/index.js",
     "prepare:phase3": "node scripts/prepare-phase3-data.mjs",
     "billing:generate": "node scripts/enterprise-job.mjs billing",
     "retention": "node scripts/enterprise-job.mjs retention",
     "test:ui": "vitest run",
-    "test": "npm run test:server && npm run test:ui"
+    "test": "npm run test:server && npm run test:ui",
+    "simulator": "node server/simulator.js"
   },
   "dependencies": {
     "axios": "^1.21.1",
@@ -36,6 +38,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",

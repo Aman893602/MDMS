@@ -3,6 +3,7 @@ export interface DashboardUser {
   name: string;
   email: string;
   zoneId: string;
+  role?: string;
 }
 
 export interface DashboardZone {
@@ -59,4 +60,31 @@ export interface DashboardChartData {
   weekly: ChartPoint[];
   monthly: ChartPoint[];
   yearly: ChartPoint[];
+}
+
+// Phase 3 - live readings served by the meter simulator (npm run simulator)
+export interface LiveHourReading {
+  date: string;
+  hour: string;
+  units: number;
+  reading: number;
+}
+
+export interface LiveMeterSnapshot {
+  meterId: string;
+  active: boolean;
+  register: number;
+  lastSynced: string | null;
+  today: {
+    date: string;
+    units: number;
+    reading: number;
+  } | null;
+  hours: LiveHourReading[];
+}
+
+export interface LiveReadingsResponse {
+  userId: string;
+  generatedAt: string;
+  meters: LiveMeterSnapshot[];
 }

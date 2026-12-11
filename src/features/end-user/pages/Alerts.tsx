@@ -1,6 +1,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/context/AuthContext";
+import { RecordNotFoundError } from "../services/ownership";
 
 import {
   getUserNotifications,
@@ -18,6 +20,21 @@ import type {
 import "./Alerts.css";
 
 type ReadFilter = "All" | "Read" | "Unread";
+type TypeFilter = "All" | "MeterAlert" | "BillGenerated" | "PaymentReminder" | "Payments";
+
+const TYPE_FILTERS: Array<{ value: TypeFilter; label: string }> = [
+  { value: "All", label: "All Types" },
+  { value: "MeterAlert", label: "Meter Alerts" },
+  { value: "BillGenerated", label: "New Bills" },
+  { value: "PaymentReminder", label: "Payment Reminders" },
+  { value: "Payments", label: "Payments" },
+];
+
+const matchesType = (type: string, filter: TypeFilter) =>
+  filter === "All" ||
+  (filter === "Payments"
+    ? type === "PaymentReceived" || type === "PaymentFailed"
+    : type === filter);
 
 const formatDate = (value: string) =>
   new Date(value).toLocaleString("en-IN", {
@@ -31,6 +48,7 @@ const formatDate = (value: string) =>
 const getNotificationLabel = (type: string) => {
   const labels: Record<string, string> = {
     PaymentReceived: "Payment Received",
+    PaymentFailed: "Payment Failed",
     PaymentReminder: "Payment Reminder",
     MeterAlert: "Meter Alert",
     BillGenerated: "Bill Generated",
@@ -49,6 +67,7 @@ const Alerts = () => {
     useState<NotificationPreferences | null>(null);
 
   const [readFilter, setReadFilter] = useState<ReadFilter>("All");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("All");
 
   const [loading, setLoading] = useState(true);
   const [preferencesLoading, setPreferencesLoading] = useState(true);
@@ -135,32 +154,41 @@ const Alerts = () => {
     [notifications]
   );
 
-  // Apply read/unread filter
+  // Apply read/unread and type filters
   const filteredNotifications = useMemo(
     () =>
       notifications.filter((item) => {
+        if (!matchesType(item.type, typeFilter)) return false;
         if (readFilter === "Read") return item.isRead;
         if (readFilter === "Unread") return !item.isRead;
         return true;
       }),
-    [notifications, readFilter]
+    [notifications, readFilter, typeFilter]
   );
 
-  // Mark one notification as read
+  // Mark one notification as read (ownership is checked by the service)
   const handleMarkAsRead = async (id: string) => {
+    if (!userId) return;
+
     try {
       setActionLoading(id);
+      setError("");
 
-      const updated = await markNotificationAsRead(id);
+      const updated = await markNotificationAsRead(id, userId);
 
       setNotifications((previous) =>
         previous.map((item) =>
           item.id === id ? updated : item
         )
       );
+      window.dispatchEvent(new Event("mdms:notifications-updated"));
     } catch (err) {
       console.error("Failed to mark notification as read:", err);
-      setError("Unable to update notification. Please try again.");
+      setError(
+        err instanceof RecordNotFoundError
+          ? "This notification is no longer available."
+          : "Unable to update notification. Please try again."
+      );
     } finally {
       setActionLoading(null);
     }
@@ -168,11 +196,14 @@ const Alerts = () => {
 
   // Mark all notifications as read
   const handleMarkAllAsRead = async () => {
+    if (!userId) return;
+
     try {
       setActionLoading("all");
       setError("");
 
-      await markAllNotificationsAsRead(notifications);
+      await markAllNotificationsAsRead(notifications, userId);
+      window.dispatchEvent(new Event("mdms:notifications-updated"));
 
       setNotifications((previous) =>
         previous.map((item) => ({
@@ -375,9 +406,29 @@ const Alerts = () => {
             </select>
           </label>
 
+          <label>
+            Notification Type
+
+            <select
+              value={typeFilter}
+              onChange={(e) =>
+                setTypeFilter(e.target.value as TypeFilter)
+              }
+            >
+              {TYPE_FILTERS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <button
             type="button"
-            onClick={() => setReadFilter("All")}
+            onClick={() => {
+              setReadFilter("All");
+              setTypeFilter("All");
+            }}
           >
             Clear Filters
           </button>
@@ -437,6 +488,27 @@ const Alerts = () => {
                     <strong>{notification.id}</strong>
                   </span>
 
+                  {notification.meterId && (
+                    <span>
+                      Meter: <strong>{notification.meterId}</strong>
+                    </span>
+                  )}
+
+                  {notification.billId && (
+                    <span>
+                      Bill:{" "}
+                      <Link to={`/user/bills/${encodeURIComponent(notification.billId)}`}>
+                        <strong>{notification.billId}</strong>
+                      </Link>
+                    </span>
+                  )}
+
+                  {notification.transactionId && (
+                    <span>
+                      Transaction: <strong>{notification.transactionId}</strong>
+                    </span>
+                  )}
+
                   {!notification.isRead && (
                     <button
                       type="button"
@@ -462,9 +534,11 @@ const Alerts = () => {
             <h3>No notifications found</h3>
 
             <p>
-              {readFilter === "Unread"
-                ? "You're all caught up! There are no unread notifications."
-                : "No notifications match the selected filter."}
+              {notifications.length === 0
+                ? "You have no notifications yet."
+                : readFilter === "Unread" && typeFilter === "All"
+                  ? "You're all caught up! There are no unread notifications."
+                  : "No notifications match the selected filters."}
             </p>
           </div>
         )}

@@ -1,4 +1,32 @@
 import API from "../../../services/http";
+import { onlyOwnedBy } from "./ownership";
+
+export interface CustomerMeter {
+  id: string;
+  meterNumber: string;
+  userId: string;
+  status: string;
+  tariffCategory?: string;
+  address?: string;
+  lastReading?: number;
+  lastReadingDate?: string;
+  lastSynced?: string;
+}
+
+// Meters of the logged-in customer only
+export const getUserMeters = async (
+  userId: string,
+  signal?: AbortSignal
+): Promise<CustomerMeter[]> => {
+  const response = await API.get<CustomerMeter[]>("/meters", {
+    params: { userId },
+    signal,
+  });
+
+  return onlyOwnedBy(response.data, userId).sort((a, b) =>
+    a.id.localeCompare(b.id)
+  );
+};
 
 export interface User {
   id: string;

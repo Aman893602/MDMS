@@ -33,6 +33,25 @@
   font-size: 14px;
 }
 
+/* Tariff type of the bill (legacy bills have no charge breakdown) */
+.bill-details-heading .tariff-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bill-details-heading .tariff-badge.legacy {
+  color: #5b6472;
+  background: #eef1f5;
+}
+
+.bill-details-heading .tariff-badge.official {
+  color: #0f6b63;
+  background: #e2f5f2;
+}
+
 .bill-details-heading .bill-status {
   display: inline-block;
   padding: 7px 15px;
@@ -253,6 +272,16 @@
   opacity: 0.65;
 }
 
+/* Pay Now / Payment History (Phase 3 mock payments) */
+.pay-button.pay-button-active {
+  cursor: pointer;
+  opacity: 1;
+}
+
+.pay-button.pay-button-active:hover {
+  background: #066a3f;
+}
+
 .phase-note {
   text-align: right;
   color: #8794a5;
@@ -402,5 +431,80 @@
   .bill-overview,
   .daily-readings-card {
     border-radius: 0;
+  }
+}
+
+/* =========================================
+   DAILY READINGS PAGINATION
+========================================= */
+
+.readings-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  margin-top: 8px;
+  border-top: 1px solid #2b4055;
+}
+
+.pagination-info {
+  color: #a8b8ca;
+  font-size: 13px;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pagination-button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #354b60;
+  border-radius: 7px;
+  background: #1c3045;
+  color: #d6e2ee;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination-button:hover:not(:disabled) {
+  border-color: #34b990;
+  background: #203d50;
+  color: #ffffff;
+}
+
+.pagination-button.active {
+  background: #087c62;
+  border-color: #087c62;
+  color: #ffffff;
+}
+
+.pagination-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .readings-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+@media print {
+  .readings-pagination {
+    display: none !important;
   }
 }

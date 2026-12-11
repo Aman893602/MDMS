@@ -11,7 +11,13 @@ import {
 } from "recharts";
 
 import { useAuth } from "../../auth/context/AuthContext";
-import { getUserDailyConsumption } from "../services/consumptionService";
+import {
+  buildMeterStatusRows,
+  getUserDailyConsumption,
+  type MeterStatusRow,
+} from "../services/consumptionService";
+import { getLiveReadings } from "../services/DashboardService";
+import { getUserMeters } from "../services/userService";
 import type { DailyData } from "../types/consumption";
 
 import "./MeterData.css";
@@ -25,12 +31,22 @@ const formatDate = (date: string) =>
     year: "numeric",
   });
 
+// Date-only values (YYYY-MM-DD) show the date; timestamps show date and time
+const formatTimestamp = (value: string | null) => {
+  if (!value) return "Not available";
+
+  return /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? formatDate(value)
+    : new Date(value).toLocaleString("en-IN");
+};
+
 const MeterData = () => {
   // Get the currently logged-in customer
   const { user } = useAuth();
   const userId = user?.id;
 
   const [readings, setReadings] = useState<DailyData[]>([]);
+  const [meterRows, setMeterRows] = useState<MeterStatusRow[]>([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -53,10 +69,16 @@ const MeterData = () => {
         setLoading(true);
         setError("");
 
-        const data = await getUserDailyConsumption(userId);
+        const [data, meters, live] = await Promise.all([
+          getUserDailyConsumption(userId),
+          getUserMeters(userId),
+          // Live readings are optional; saved readings are used without them
+          getLiveReadings(userId).catch(() => null),
+        ]);
 
         if (isMounted) {
           setReadings(data);
+          setMeterRows(buildMeterStatusRows(meters, data, live));
         }
       } catch (err) {
         console.error("Failed to fetch meter readings:", err);
@@ -202,6 +224,76 @@ const MeterData = () => {
           <p>
             Monitor your electricity consumption and meter readings.
           </p>
+        </div>
+      </div>
+
+      {/* My Meters: latest status of each of the customer's meters */}
+      <div className="meter-table-card">
+        <div className="meter-section-heading">
+          <div>
+            <h2>My Meters</h2>
+            <p>Latest reading and synchronization for each of your meters.</p>
+          </div>
+
+          <span className="meter-record-count">
+            {meterRows.length} {meterRows.length === 1 ? "meter" : "meters"}
+          </span>
+        </div>
+
+        <div className="meter-table-wrapper">
+          <table className="meter-table">
+            <thead>
+              <tr>
+                <th>Meter Number</th>
+                <th>Status</th>
+                <th>Latest Reading</th>
+                <th>Previous Reading</th>
+                <th>Consumption</th>
+                <th>Reading Time</th>
+                <th>Last Sync</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {meterRows.length > 0 ? (
+                meterRows.map((meter) => (
+                  <tr key={meter.meterId}>
+                    <td>
+                      {meter.meterNumber}
+                      <br />
+                      <small>{meter.meterId}</small>
+                    </td>
+                    <td>{meter.status}</td>
+                    <td>
+                      {meter.latestReading !== null
+                        ? `${meter.latestReading.toFixed(2)} kWh`
+                        : "—"}
+                    </td>
+                    <td>
+                      {meter.previousReading !== null
+                        ? `${meter.previousReading.toFixed(2)} kWh`
+                        : "—"}
+                    </td>
+                    <td>
+                      <span className="meter-units">
+                        {meter.consumption !== null
+                          ? `${meter.consumption.toFixed(2)} kWh`
+                          : "—"}
+                      </span>
+                    </td>
+                    <td>{formatTimestamp(meter.readingTimestamp)}</td>
+                    <td>{formatTimestamp(meter.lastSynced)}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={7} className="meter-no-data">
+                    No meters are assigned to your account.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 
